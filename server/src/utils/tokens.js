@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { env } from '../config/env.js';
 
 // Split-token config (SEC §2.2): short-lived access JWT in memory, long-lived
@@ -18,8 +18,12 @@ export function signAccessToken(user) {
 }
 
 export function signRefreshToken(user) {
+  // A unique jti guarantees every refresh token is a distinct string even when
+  // two are minted in the same second — so rotation is genuinely single-use and
+  // the stored-hash comparison (SEC §2.2) can always tell them apart.
   return jwt.sign({}, env.JWT_REFRESH_SECRET, {
     subject: String(user._id),
+    jwtid: randomUUID(),
     expiresIn: REFRESH_TTL,
   });
 }
@@ -48,4 +52,15 @@ export function refreshCookieOptions() {
     path: REFRESH_COOKIE_PATH,
     maxAge: REFRESH_MAX_AGE_MS,
   };
+}
+
+// Clear the refresh cookie (logout / revocation). Must match the set options on
+// everything except maxAge for browsers to actually drop it.
+export function clearRefreshCookie(res) {
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: REFRESH_COOKIE_PATH,
+  });
 }
