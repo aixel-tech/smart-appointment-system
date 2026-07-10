@@ -1,0 +1,21 @@
+{
+  "name": "smart-appointment-server",
+  "version": "1.0.0",
+  "description": "Express + Mongoose API for the Smart Appointment System",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
