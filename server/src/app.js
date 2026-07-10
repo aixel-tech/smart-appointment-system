@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 
 import { env } from './config/env.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
 
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
 // later tickets between the baseline middleware and the 404/error handlers.
@@ -62,6 +63,9 @@ export function createApp() {
   app.get('/api/v1/health', (req, res) => {
     res.json({ status: 'ok' });
   });
+
+  // Feature routers.
+  app.use('/api/v1/auth', authRoutes);
 
   // 404 for unmatched routes, then the central error handler — always last.
   app.use(notFound);
