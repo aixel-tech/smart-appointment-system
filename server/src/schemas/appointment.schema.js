@@ -24,3 +24,23 @@ export const mineQuerySchema = z
     scope: z.enum(['upcoming', 'past']).default('upcoming'),
   })
   .strict();
+
+// GET /admin/appointments — filters + pagination.
+export const adminAppointmentsQuerySchema = z
+  .object({
+    from: z.coerce.date().optional(),
+    to: z.coerce.date().optional(),
+    providerId: objectId.optional(),
+    status: z
+      .enum(['pending_payment', 'confirmed', 'cancelled', 'completed', 'no_show', 'expired'])
+      .optional(),
+    page: z.coerce.number().int().positive().default(1),
+  })
+  .strict();
+
+// POST /admin/appointments/:id/status
+export const setStatusSchema = z
+  .object({
+    status: z.enum(['completed', 'no_show']),
+  })
+  .strict();

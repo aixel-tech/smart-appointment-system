@@ -4,6 +4,8 @@ import { ApiError } from '../utils/ApiError.js';
 import { validateSlot, assertNoConflict } from './booking.service.js';
 import { onBookingCancelled, onBookingRescheduled } from './notification.hooks.js';
 
+const ADMIN_PAGE_SIZE = 20;
+
 const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000; // BR-4
 
 // Ownership-scoped fetch (SEC §3.3): query by id AND customer, 404 on miss so we
@@ -87,4 +89,64 @@ export async function rescheduleOwn({ customerId, appointmentId, newStart, now =
   } finally {
     await session.endSession();
   }
+}
+
+// --- Admin operations (T-061) --------------------------------------------
+
+// Filterable, paginated bookings list for the admin dashboard.
+export async function adminListAppointments({ from, to, providerId, status, page = 1 } = {}) {
+  const filter = {};
+  if (providerId) filter.provider = providerId;
+  if (status) filter.status = status;
+  if (from || to) {
+    filter.start = {};
+    if (from) filter.start.$gte = from;
+    if (to) filter.start.$lte = to;
+  }
+
+  const skip = (page - 1) * ADMIN_PAGE_SIZE;
+  const [appointments, total] = await Promise.all([
+    Appointment.find(filter)
+      .sort({ start: 1 })
+      .skip(skip)
+      .limit(ADMIN_PAGE_SIZE)
+      .populate('customer', 'name email')
+      .populate('provider', 'name')
+      .populate('service', 'name durationMinutes price'),
+    Appointment.countDocuments(filter),
+  ]);
+
+  return { appointments, total, page, pages: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)) };
+}
+
+// Admin cancel — no 24h rule (SEC §3.4). Emails the customer.
+export async function adminCancel(appointmentId) {
+  const appt = await Appointment.findById(appointmentId);
+  if (!appt) throw ApiError.notFound('Appointment not found', 'APPOINTMENT_NOT_FOUND');
+  if (![STATUS.CONFIRMED, STATUS.PENDING].includes(appt.status)) {
+    throw ApiError.badRequest('Only active bookings can be cancelled', 'INVALID_STATUS');
+  }
+  appt.status = STATUS.CANCELLED;
+  appt.cancelledBy = 'admin';
+  await appt.save();
+  onBookingCancelled(appt);
+  return appt;
+}
+
+// Mark completed / no_show — past, confirmed bookings only (BR-7 whitelist).
+export async function adminSetStatus({ appointmentId, status, now = new Date() }) {
+  if (![STATUS.COMPLETED, STATUS.NO_SHOW].includes(status)) {
+    throw ApiError.badRequest('Status must be completed or no_show', 'INVALID_TRANSITION');
+  }
+  const appt = await Appointment.findById(appointmentId);
+  if (!appt) throw ApiError.notFound('Appointment not found', 'APPOINTMENT_NOT_FOUND');
+  if (appt.status !== STATUS.CONFIRMED) {
+    throw ApiError.badRequest('Only confirmed bookings can be marked', 'INVALID_TRANSITION');
+  }
+  if (appt.start >= now) {
+    throw ApiError.badRequest('Only past appointments can be marked', 'NOT_PAST');
+  }
+  appt.status = status;
+  await appt.save();
+  return appt;
 }
