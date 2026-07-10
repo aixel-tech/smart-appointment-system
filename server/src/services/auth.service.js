@@ -4,8 +4,10 @@ import { ApiError } from '../utils/ApiError.js';
 import {
   signAccessToken,
   signRefreshToken,
+  verifyRefreshToken,
   hashToken,
   refreshCookieOptions,
+  clearRefreshCookie,
   REFRESH_COOKIE_NAME,
 } from '../utils/tokens.js';
 
@@ -57,4 +59,58 @@ export async function issueTokens(user, res) {
 
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, refreshCookieOptions());
   return accessToken;
+}
+
+// Refresh rotation (SEC §2.2): verify the presented refresh JWT, match it
+// against the hash on file, and issue a brand-new pair (rotating the stored
+// hash so the old refresh token is dead). Any mismatch is treated as
+// theft/replay: we clear the stored hash to revoke the whole family. Every
+// failure returns the same generic error and clears the cookie.
+export async function rotateRefreshToken(token, res) {
+  const invalid = ApiError.unauthorized(
+    'Your session has expired. Please log in again.',
+    'INVALID_REFRESH'
+  );
+
+  if (!token) throw invalid;
+
+  let payload;
+  try {
+    payload = verifyRefreshToken(token);
+  } catch {
+    clearRefreshCookie(res);
+    throw invalid;
+  }
+
+  const user = await User.findById(payload.sub).select('+refreshTokenHash');
+  if (!user || !user.isActive) {
+    clearRefreshCookie(res);
+    throw invalid;
+  }
+
+  // Presented token doesn't match the one on file → revoke the family so a
+  // stolen/replayed token can never be exchanged again (SEC §2.2).
+  if (!user.refreshTokenHash || user.refreshTokenHash !== hashToken(token)) {
+    user.refreshTokenHash = null;
+    await user.save();
+    clearRefreshCookie(res);
+    throw invalid;
+  }
+
+  const accessToken = await issueTokens(user, res); // rotates hash + sets cookie
+  return { accessToken, user };
+}
+
+// Logout: null the stored refresh hash (best-effort — an invalid/expired token
+// has nothing to revoke) and always clear the cookie.
+export async function logoutUser(token, res) {
+  if (token) {
+    try {
+      const payload = verifyRefreshToken(token);
+      await User.findByIdAndUpdate(payload.sub, { refreshTokenHash: null });
+    } catch {
+      // Unverifiable token — nothing to revoke; still clear the cookie below.
+    }
+  }
+  clearRefreshCookie(res);
 }
