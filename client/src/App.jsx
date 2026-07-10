@@ -1,14 +1,33 @@
-// Placeholder shell — routing, layouts, and pages arrive in T-015 onward.
-// The teal Tailwind token below verifies the design system is wired up (T-001 AC).
+import { Routes, Route } from 'react-router-dom';
+import { MainLayout } from './layouts/MainLayout.jsx';
+import { RequireAuth } from './features/auth/RequireAuth.jsx';
+import { HomePage } from './pages/HomePage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
+import { ForbiddenPage } from './pages/ForbiddenPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
+
+// Route map (FE §3). Booking, appointments, and admin routes are added in their
+// own tickets; T-015 wires the auth spine + guard.
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="bg-white rounded-xl shadow-sm p-8 max-w-md text-center">
-        <h1 className="text-2xl font-semibold text-primary">Smart Appointments</h1>
-        <p className="mt-2 text-slate-600">
-          Client scaffold is running. Booking flow arrives in a later ticket.
-        </p>
-      </div>
-    </div>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <ProfilePage />
+            </RequireAuth>
+          }
+        />
+        <Route path="/403" element={<ForbiddenPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
