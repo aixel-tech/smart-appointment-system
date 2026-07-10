@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
@@ -39,6 +40,9 @@ export function createApp() {
   // Body parsing with a tight size cap (SEC §7). NOTE: the Stripe webhook route
   // (T-041) must mount express.raw() BEFORE this — it is added ahead of here.
   app.use(express.json({ limit: '50kb' }));
+
+  // Parse cookies so the auth routes can read the httpOnly refresh token (SEC §2.2).
+  app.use(cookieParser());
 
   // Strip $ / . operator keys to block NoSQL operator injection (SEC §4).
   app.use(mongoSanitize());
