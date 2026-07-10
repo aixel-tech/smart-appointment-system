@@ -29,23 +29,26 @@ Central error handler (`{error:{code,message}}`, no stack traces — SEC §7), 4
 User schema (Arch §4.1, `select:false` on hashes), `POST /auth/register` (bcrypt 12, role hard-coded `customer` — SEC §3.1), `POST /auth/login` (generic error — SEC §2.1). Both return access JWT + set refresh cookie.
 **AC:** duplicate email → 409; weak password → 400; `role:"admin"` in body ignored; login wrong password → generic 401.
 
-### [ ] T-011 · Refresh rotation + logout + requireAuth/requireRole (M) — depends: T-010
+### [x] T-011 · Refresh rotation + logout + requireAuth/requireRole (M) — depends: T-010
 `POST /auth/refresh` with rotation + hash-mismatch revocation (SEC §2.2), `POST /auth/logout`, `requireAuth` (rejects inactive users) and `requireRole` middleware.
 **AC:** refresh returns new pair and old refresh token becomes invalid; customer token on an admin-guarded test route → 403.
 
-### [ ] T-012 · Auth rate limits (S) — depends: T-010
+### [x] T-012 · Auth rate limits (S) — depends: T-010
 10/15 min/IP on login + register (SEC §7).
 **AC:** 11th attempt → 429 envelope.
 
-### [ ] T-013 · Seed script (S) — depends: T-010
+### [~] T-013 · Seed script (S) — depends: T-010
 `npm run seed`: admin from `ADMIN_EMAIL/ADMIN_PASSWORD` (upsert), plus demo data — 4 services, 3 providers with weekly hours, 1 demo customer, a handful of past/future appointments for the dashboard. Idempotent (safe to re-run).
 **AC:** fresh DB + seed → admin can log in; demo data visible later in admin UI.
+> **Partial:** admin + demo customer + idempotent framework done and tested.
+> Catalog/appointment demo data deferred to T-020/T-032 (their models don't
+> exist yet) — the seed has a marked slot for it.
 
-### [ ] T-014 · Profile endpoints (S) — depends: T-011
+### [x] T-014 · Profile endpoints (S) — depends: T-011
 `GET/PATCH /me` (name, phone only — email/role immutable).
 **AC:** patching `role` or `email` is rejected by the `.strict()` schema.
 
-### [ ] T-015 · FE: auth plumbing + pages (M) — depends: T-011, T-001
+### [x] T-015 · FE: auth plumbing + pages (M) — depends: T-011, T-001
 AuthContext (memory access token), axios instance + 401→refresh→retry interceptor, silent refresh on app load (FE §1, SEC §2.2), `/login` + `/register` pages with react-hook-form+Zod, `RequireAuth` guard with `?next=`, MainLayout navbar (login/logout state).
 **AC:** login survives refresh; session-expired path redirects gracefully; token absent from localStorage (SEC checklist).
 

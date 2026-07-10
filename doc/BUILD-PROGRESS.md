@@ -12,15 +12,20 @@ land. Canonical ticket status also lives as `[x]` checkboxes in
 | Phase | Tickets | State |
 |---|---|---|
 | **P0 Foundation** | T-001, T-002, T-003 | ✅ **done, verified, committed** |
-| **P1 Auth** | T-010 done · T-011–T-015 pending | 🔨 in progress |
-| P2–P7 | — | not started |
+| **P1 Auth** | T-010–T-012, T-014, T-015 done · T-013 partial | ✅ **done** (T-013 caveat below) |
+| **P2 Catalog** | T-020–T-025 | ▶ **next** |
+| P3–P7 | — | not started |
 
-**▶ NEXT TICKET: T-011** (refresh rotation + logout + `requireAuth`/`requireRole`).
+**▶ NEXT TICKET: T-020** (Service + Provider + Block models). This also unblocks
+completing the deferred half of T-013 (catalog/appointment demo data).
 
 Environment note: MongoDB, Stripe, and SMTP are **not** running in the build
 sandbox. DB-dependent tickets are verified with `mongodb-memory-server` (already
 wired). Stripe (P4) and email (P5) will be code-complete + unit-tested but need
-the user's live keys for true end-to-end confirmation.
+the user's live keys for true end-to-end confirmation. **The frontend (T-015)
+builds clean but its two live-browser ACs — "login survives refresh" and the
+session-expired redirect — need Mongo + a running browser to exercise; verify
+these locally with `npm run dev` on both sides.**
 
 ---
 
@@ -85,6 +90,62 @@ the user's live keys for true end-to-end confirmation.
   password and unknown email, secrets absent from responses, refresh cookie
   `HttpOnly`.
 
+### T-011 · Refresh rotation + logout + requireAuth/requireRole
+- `utils/tokens.js` — refresh tokens now carry a unique `jti` (guarantees each is
+  a distinct string so rotation is genuinely single-use even within the same
+  second); added `clearRefreshCookie(res)`.
+- `services/auth.service.js` — `rotateRefreshToken(token,res)` (verify refresh
+  JWT → match sha256 to `refreshTokenHash` → rotate via `issueTokens`; **any
+  mismatch clears the stored hash to revoke the family** — theft/replay defence);
+  `logoutUser(token,res)` (null the hash, clear cookie, best-effort).
+- `middleware/auth.js` — `requireAuth` (verify access JWT, load `req.user`,
+  reject inactive; generic 401) + `requireRole(...roles)` (403 on mismatch).
+- `cookie-parser` added + mounted in `app.js`; `POST /auth/refresh` (200 new
+  pair + user) and `POST /auth/logout` (204) wired.
+- Verified: single-use rotation, family revocation on stale-token replay, logout
+  invalidation, requireAuth 401 (no/bad token, inactive user), requireRole 403.
+
+### T-012 · Auth rate limits
+- `middleware/rateLimit.js` — `makeAuthLimiter()` factory (10/15min/IP, standard
+  429 envelope). Mounted instance is **inert under `NODE_ENV=test`** so the
+  shared-process suites can't trip a global counter; the T-012 test drives a live
+  factory instance directly.
+- Verified: 10 attempts pass, 11th → 429 `RATE_LIMITED`.
+
+### T-013 · Seed script (PARTIAL — see caveat)
+- `src/seeds/seed.js` + `npm run seed`: idempotent admin upsert from
+  `ADMIN_EMAIL`/`ADMIN_PASSWORD` (never clobbers an existing password) + demo
+  customer. `runSeed()` is connection-agnostic so it's unit-tested on the
+  in-memory DB. Fails clearly if admin creds absent.
+- **Deferred:** 4 services / 3 providers / appointments demo data — needs the
+  Service/Provider/Appointment models (T-020, T-032). Marked slot in `seed.js`.
+- Verified: seeded admin can log in via the API; demo customer created; re-run is
+  a no-op (no duplicates).
+
+### T-014 · Profile endpoints
+- `GET /me` (returns `req.user`, secrets stripped) + `PATCH /me` (name/phone
+  only) behind `requireAuth`, mounted at `/api/v1/me`. `updateProfileSchema` is
+  `.strict()` → `role`/`email` rejected with 400 `VALIDATION_ERROR`.
+- Verified: read/update work; `role` and `email` patches 400 and leave the DB
+  unchanged; 401 without a token.
+
+### T-015 · FE auth plumbing + pages
+- `client/src/api/client.js` — axios instance; **access token in module memory
+  only** (grep-confirmed: no localStorage/sessionStorage anywhere); request
+  interceptor attaches Bearer; response interceptor does one de-duped silent
+  `/auth/refresh` + retry on 401, clears session + toasts on hard failure; auth
+  routes exempt from the refresh loop.
+- `features/auth/AuthContext.jsx` — silent refresh on load restores the session
+  from the refresh cookie; exposes `login/register/logout`. `RequireAuth` guard
+  (`?next=`, `/403` on role mismatch).
+- Pages: `/login`, `/register` (RHF + Zod mirroring server schemas, server
+  field-errors mapped back, redirect-away-if-logged-in), `MainLayout` navbar,
+  minimal `/` `/profile` `/403` `*` shells (fleshed out in T-043/T-064).
+- `main.jsx` wires `QueryClientProvider` + `BrowserRouter` + `AuthProvider` +
+  `Toaster`.
+- Verified: `npm run build` clean (165 modules); no token in browser storage.
+  **Live-browser ACs pending local run (needs Mongo + browser).**
+
 ---
 
 ## Test infrastructure (already set up)
@@ -97,6 +158,10 @@ the user's live keys for true end-to-end confirmation.
 - `server/test/auth.test.js` — the T-010 suite; use as the pattern for new
   suites (createApp + supertest + clearDb in afterEach).
 - Run: `cd server && npm test`. First run downloads the mongod binary (~slow).
+- **Current: 27 server tests pass** across `auth`, `auth.session`, `authLimiter`,
+  `seed`, and `profile` suites.
+- Note: `authLimiter` is skipped under `NODE_ENV=test` on the mounted routes (so
+  it can't 429 unrelated suites); test it via the `makeAuthLimiter()` factory.
 
 ---
 
@@ -121,14 +186,18 @@ the user's live keys for true end-to-end confirmation.
 
 ---
 
-## ▶ Where to start next: T-011
-`POST /auth/refresh` (rotation: verify refresh JWT from cookie → compare sha256 to
-`user.refreshTokenHash` → on mismatch clear hash & reject/revoke family →
-`issueTokens` to rotate), `POST /auth/logout` (clear cookie + null hash),
-`requireAuth` middleware (verify access JWT, load `req.user`, reject inactive),
-`requireRole('admin')` middleware. Then T-012 (auth rate limits 10/15min), T-013
-(seed script), T-014 (`/me` profile, `.strict()` reject role/email), T-015 (FE auth
-plumbing + pages). Building blocks already exist in `utils/tokens.js`
-(`verifyRefreshToken`, `hashToken`, `REFRESH_COOKIE_NAME`) and
-`services/auth.service.js` (`issueTokens`). You'll need `cookie-parser` (add dep)
-to read the refresh cookie.
+## ▶ Where to start next: T-020 (Phase 2 — Catalog)
+**T-020** Service + Provider + Block models (Arch §4.2–4.4): duration enum
+{30,60,90,120} (BR-1), `weeklyHours` validation (HH:MM, start<end, weekday 0–6),
+soft-delete `isActive` (D-12). Model-level validation is the AC — unit-test the
+schema rejections. Then T-021 (services CRUD + public `GET /services`), T-022
+(providers CRUD + public `GET /providers?serviceId=`), T-023 (blocks API), T-024
+(FE AdminLayout + services page + the full shared-component library), T-025 (FE
+providers + blocks pages).
+
+Admin routes mount the whole router behind `requireAuth, requireRole('admin')`
+(both live in `middleware/auth.js`) so RBAC can't be forgotten on a route.
+
+**Also finish T-013:** once the Service/Provider/Appointment models exist, fill
+the marked slot in `server/src/seeds/seed.js` with the 4 services / 3 providers
+(+ weekly hours) / past-and-future appointments demo data and flip T-013 to `[x]`.
