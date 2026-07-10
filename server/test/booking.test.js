@@ -1,6 +1,19 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
+
+// POST /appointments now opens a Stripe Checkout session — stub it so the HTTP
+// path doesn't need live keys (T-040).
+vi.mock('../src/utils/stripe.js', () => ({
+  getStripe: () => ({
+    checkout: {
+      sessions: {
+        create: async () => ({ id: 'cs_test_stub', url: 'https://stripe.test/checkout' }),
+      },
+    },
+  }),
+}));
+
 import { createApp } from '../src/app.js';
 import { Service } from '../src/models/Service.js';
 import { Provider } from '../src/models/Provider.js';
@@ -125,6 +138,7 @@ describe('POST /appointments (HTTP)', () => {
     const first = await request(app).post('/api/v1/appointments').set(auth(token)).send(body);
     expect(first.status).toBe(201);
     expect(first.body.appointment.status).toBe(STATUS.PENDING);
+    expect(first.body.checkoutUrl).toBe('https://stripe.test/checkout');
 
     const second = await request(app).post('/api/v1/appointments').set(auth(token)).send(body);
     expect(second.status).toBe(409);
