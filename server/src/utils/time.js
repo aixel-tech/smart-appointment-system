@@ -37,6 +37,24 @@ export function weekdayOf(dateStr) {
   return utcMidnight(dateStr).getUTCDay();
 }
 
+// Calendar-date string arithmetic (UTC, process-TZ-independent) — used by the
+// stats windows (T-061).
+export function addDaysStr(dateStr, n) {
+  const d = utcMidnight(dateStr);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+export function firstOfMonthStr(dateStr) {
+  return `${dateStr.slice(0, 8)}01`;
+}
+
+export function firstOfNextMonthStr(dateStr) {
+  const d = utcMidnight(firstOfMonthStr(dateStr));
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 // True when a UTC instant sits on the 30-min slot grid (seconds/ms zero). Whole-
 // and half-hour TZ offsets both preserve this against business-local :00/:30.
 export function isSlotAligned(date, slotMinutes = SLOT_MINUTES) {
