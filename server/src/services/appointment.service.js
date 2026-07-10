@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Appointment, STATUS } from '../models/Appointment.js';
 import { ApiError } from '../utils/ApiError.js';
 import { validateSlot, assertNoConflict } from './booking.service.js';
+import { onBookingCancelled, onBookingRescheduled } from './notification.hooks.js';
 
 const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000; // BR-4
 
@@ -36,6 +37,7 @@ export async function cancelOwn({ customerId, appointmentId, now = new Date() })
   appt.status = STATUS.CANCELLED;
   appt.cancelledBy = 'customer';
   await appt.save();
+  onBookingCancelled(appt); // fire-and-forget
   return appt;
 }
 
@@ -72,6 +74,10 @@ export async function rescheduleOwn({ customerId, appointmentId, newStart, now =
       appt.end = endDate;
       await appt.save({ session });
     });
+    // Detach the transaction session before the fire-and-forget hook populates
+    // the doc — the session is ended in `finally` and would otherwise expire mid-populate.
+    appt.$session(null);
+    onBookingRescheduled(appt);
     return appt;
   } catch (err) {
     if (err?.code === 11000) {
