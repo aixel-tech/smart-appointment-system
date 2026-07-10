@@ -11,21 +11,21 @@ Status legend: every ticket starts `[ ]`; mark `[x]` when its acceptance criteri
 
 ## Phase 0 — Foundation
 
-### [ ] T-001 · Scaffold monorepo (S)
+### [x] T-001 · Scaffold monorepo (S)
 Create `client/` (Vite + React + Tailwind configured) and `server/` (Express skeleton with `/api/v1/health`), root README with run instructions, `.gitignore` (node_modules, `.env*`), `.env.example` for both sides.
 **AC:** `npm run dev` in both dirs works; `GET /api/v1/health` → `{status:'ok'}`; Tailwind class renders.
 
-### [ ] T-002 · Env validation + Mongo connection (S) — depends: T-001
+### [x] T-002 · Env validation + Mongo connection (S) — depends: T-001
 Zod-validated config module (Arch §8); Mongoose connect with fail-fast on bad URI; server refuses to boot with missing env, listing the missing keys.
 **AC:** deleting a required var aborts boot with a clear message.
 
-### [ ] T-003 · API conventions: error envelope, middleware baseline (S) — depends: T-002
+### [x] T-003 · API conventions: error envelope, middleware baseline (S) — depends: T-002
 Central error handler (`{error:{code,message}}`, no stack traces — SEC §7), 404 handler, `helmet`, `cors` (exact `CLIENT_URL`, credentials), `express-mongo-sanitize`, `express.json({limit:'50kb'})`, morgan logging, global rate limiter (300/15 min), `validate(zodSchema)` middleware.
 **AC:** thrown test error returns clean envelope + logs server-side; unknown route → 404 envelope; `$gt` keys stripped from bodies.
 
 ## Phase 1 — Auth & Accounts
 
-### [ ] T-010 · User model + register/login (M) — depends: T-003
+### [x] T-010 · User model + register/login (M) — depends: T-003
 User schema (Arch §4.1, `select:false` on hashes), `POST /auth/register` (bcrypt 12, role hard-coded `customer` — SEC §3.1), `POST /auth/login` (generic error — SEC §2.1). Both return access JWT + set refresh cookie.
 **AC:** duplicate email → 409; weak password → 400; `role:"admin"` in body ignored; login wrong password → generic 401.
 
