@@ -13,6 +13,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import servicesRoutes from './routes/services.routes.js';
 import providersRoutes from './routes/providers.routes.js';
+import availabilityRoutes from './routes/availability.routes.js';
 import adminRoutes from './routes/admin/index.js';
 
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
@@ -77,6 +78,7 @@ export function createApp() {
   app.use('/api/v1/me', userRoutes);
   app.use('/api/v1/services', servicesRoutes);
   app.use('/api/v1/providers', providersRoutes);
+  app.use('/api/v1/availability', availabilityRoutes);
   app.use('/api/v1/admin', adminRoutes);
 
   // 404 for unmatched routes, then the central error handler — always last.
