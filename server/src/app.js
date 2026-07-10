@@ -15,6 +15,7 @@ import servicesRoutes from './routes/services.routes.js';
 import providersRoutes from './routes/providers.routes.js';
 import availabilityRoutes from './routes/availability.routes.js';
 import appointmentsRoutes from './routes/appointments.routes.js';
+import webhookRoutes from './routes/webhook.routes.js';
 import adminRoutes from './routes/admin/index.js';
 
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
@@ -43,8 +44,12 @@ export function createApp() {
     app.use(morgan('dev'));
   }
 
-  // Body parsing with a tight size cap (SEC §7). NOTE: the Stripe webhook route
-  // (T-041) must mount express.raw() BEFORE this — it is added ahead of here.
+  // Stripe webhook FIRST — it needs the raw body for signature verification, so
+  // it must precede the JSON parser (SEC §5). It carries no auth and is exempt
+  // from the JSON body limit / mongo-sanitize below.
+  app.use('/api/v1/webhooks/stripe', webhookRoutes);
+
+  // Body parsing with a tight size cap (SEC §7).
   app.use(express.json({ limit: '50kb' }));
 
   // Parse cookies so the auth routes can read the httpOnly refresh token (SEC §2.2).
