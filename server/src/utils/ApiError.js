@@ -28,6 +28,10 @@ export class ApiError extends Error {
   static conflict(message, code = 'CONFLICT') {
     return new ApiError(409, code, message);
   }
+
+  static badGateway(message = 'Upstream service error', code = 'BAD_GATEWAY') {
+    return new ApiError(502, code, message);
+  }
 }
 
 export default ApiError;
