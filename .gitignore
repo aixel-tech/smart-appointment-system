@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# env files — never commit secrets (SEC §6)
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
