@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import serviceRoutes from './services.routes.js';
 import providerRoutes from './providers.routes.js';
+import blockRoutes from './blocks.routes.js';
 
 // Admin router aggregator. The whole subtree is mounted behind
 // requireAuth + requireRole('admin') here (SEC §3.2) — impossible to forget the
@@ -13,5 +14,6 @@ router.use(requireAuth, requireRole('admin'));
 
 router.use('/services', serviceRoutes);
 router.use('/providers', providerRoutes);
+router.use('/blocks', blockRoutes);
 
 export default router;
