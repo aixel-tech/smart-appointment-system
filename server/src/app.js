@@ -11,6 +11,8 @@ import { env } from './config/env.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
+import servicesRoutes from './routes/services.routes.js';
+import adminRoutes from './routes/admin/index.js';
 
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
 // later tickets between the baseline middleware and the 404/error handlers.
@@ -72,6 +74,8 @@ export function createApp() {
   // Feature routers.
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/me', userRoutes);
+  app.use('/api/v1/services', servicesRoutes);
+  app.use('/api/v1/admin', adminRoutes);
 
   // 404 for unmatched routes, then the central error handler — always last.
   app.use(notFound);
