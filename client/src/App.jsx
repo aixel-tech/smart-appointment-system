@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout.jsx';
+import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { RequireAuth } from './features/auth/RequireAuth.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -7,6 +8,10 @@ import { RegisterPage } from './pages/RegisterPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ForbiddenPage } from './pages/ForbiddenPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
+import { AdminServicesPage } from './pages/admin/AdminServicesPage.jsx';
+import { AdminProvidersPage } from './pages/admin/AdminProvidersPage.jsx';
+import { AdminBlocksPage } from './pages/admin/AdminBlocksPage.jsx';
 
 // Route map (FE §3). Booking, appointments, and admin routes are added in their
 // own tickets; T-015 wires the auth spine + guard.
@@ -27,6 +32,21 @@ export default function App() {
         />
         <Route path="/403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* Admin subtree — guarded once, rendered inside AdminLayout (FE §3). */}
+      <Route
+        path="/admin"
+        element={
+          <RequireAuth role="admin">
+            <AdminLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="services" element={<AdminServicesPage />} />
+        <Route path="providers" element={<AdminProvidersPage />} />
+        <Route path="blocks" element={<AdminBlocksPage />} />
       </Route>
     </Routes>
   );
