@@ -1,13 +1,71 @@
 import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import morgan from 'morgan';
+import mongoSanitize from 'express-mongo-sanitize';
+import rateLimit from 'express-rate-limit';
+import { randomUUID } from 'node:crypto';
 
-// Application factory. Middleware and routers are layered on in later tickets
-// (T-003 hardening, T-010+ feature routes). T-001 ships the health check only.
+import { env } from './config/env.js';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+
+// Application factory. Feature routers (auth, catalog, booking, admin) mount in
+// later tickets between the baseline middleware and the 404/error handlers.
 export function createApp() {
   const app = express();
+
+  // Behind Render/Vercel proxies — needed for correct client IPs (rate limiting).
+  app.set('trust proxy', 1);
+
+  // Per-request id for correlating logs (SEC §7).
+  app.use((req, res, next) => {
+    req.id = randomUUID();
+    res.setHeader('X-Request-Id', req.id);
+    next();
+  });
+
+  // Security headers (SEC §7). JSON API — helmet defaults are sufficient.
+  app.use(helmet());
+
+  // Exact-origin CORS with credentials for the refresh cookie (SEC §7).
+  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+
+  // Request logging. Skip in tests to keep output clean.
+  if (env.NODE_ENV !== 'test') {
+    app.use(morgan('dev'));
+  }
+
+  // Body parsing with a tight size cap (SEC §7). NOTE: the Stripe webhook route
+  // (T-041) must mount express.raw() BEFORE this — it is added ahead of here.
+  app.use(express.json({ limit: '50kb' }));
+
+  // Strip $ / . operator keys to block NoSQL operator injection (SEC §4).
+  app.use(mongoSanitize());
+
+  // Global rate limit: 300 requests / 15 min / IP (SEC §7). Tighter per-route
+  // limiters (auth, booking) are layered on their routers in later tickets.
+  app.use(
+    '/api/v1',
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 300,
+      standardHeaders: true,
+      legacyHeaders: false,
+      handler: (req, res) => {
+        res.status(429).json({
+          error: { code: 'RATE_LIMITED', message: 'Too many requests. Please slow down.' },
+        });
+      },
+    })
+  );
 
   app.get('/api/v1/health', (req, res) => {
     res.json({ status: 'ok' });
   });
+
+  // 404 for unmatched routes, then the central error handler — always last.
+  app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }
