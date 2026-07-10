@@ -54,49 +54,49 @@ AuthContext (memory access token), axios instance + 401→refresh→retry interc
 
 ## Phase 2 — Catalog (models + admin CRUD)
 
-### [ ] T-020 · Service + Provider + Block models (S) — depends: T-002
+### [x] T-020 · Service + Provider + Block models (S) — depends: T-002
 Schemas per Arch §4.2–4.4 incl. weeklyHours validation (HH:MM, start<end, weekday 0–6) and duration enum {30,60,90,120} (BR-1).
 **AC:** invalid weeklyHours or duration rejected at model level.
 
-### [ ] T-021 · Admin services CRUD API (S) — depends: T-020, T-011
+### [x] T-021 · Admin services CRUD API (S) — depends: T-020, T-011
 `GET/POST /admin/services`, `PATCH /admin/services/:id` (edit + `isActive` toggle; soft delete only — D-12). Public `GET /services` (active only).
 **AC:** deactivated service absent from public list, present in admin list.
 
-### [ ] T-022 · Admin providers CRUD API (M) — depends: T-020, T-011
+### [x] T-022 · Admin providers CRUD API (M) — depends: T-020, T-011
 `GET/POST/PATCH /admin/providers` incl. services assignment + weeklyHours. Public `GET /providers?serviceId=` (active, offering that service).
 **AC:** provider without the service excluded from public query.
 
-### [ ] T-023 · Blocks API (S) — depends: T-020, T-011
+### [x] T-023 · Blocks API (S) — depends: T-020, T-011
 `GET/POST/DELETE /admin/blocks` (+ provider + date-range filter). Validate end > start.
 **AC:** CRUD works; overlap with existing appointments allowed (blocks only affect *future availability*, documented behavior).
 
-### [ ] T-024 · FE: AdminLayout + services page (M) — depends: T-015, T-021
+### [x] T-024 · FE: AdminLayout + services page (M) — depends: T-015, T-021
 Sidebar layout, `/admin/services` table + create/edit modal + active toggle w/ ConfirmDialog (FE §6.3), shared components (Button, Modal, FormField, StatusBadge, Toast, EmptyState) built here.
 **AC:** FE §9 item 6 (service half); three-state rendering (loading/error/empty) verified.
 
-### [ ] T-025 · FE: providers + blocks pages (M) — depends: T-024, T-022, T-023
+### [x] T-025 · FE: providers + blocks pages (M) — depends: T-024, T-022, T-023
 `/admin/providers` with WeeklyHoursEditor (30-min step selects, FE §6.4); `/admin/blocks` list + create form (FE §6.5).
 **AC:** FE §9 item 6 (provider half); hours validation inline.
 
 ## Phase 3 — Availability & Booking Engine (the core)
 
-### [ ] T-030 · Time utilities (S) — depends: T-002
+### [x] T-030 · Time utilities (S) — depends: T-002
 `server/src/utils/time.js`: business-TZ↔UTC conversion (date-fns-tz + `BUSINESS_TIMEZONE`), 30-min alignment check, overlap predicate `(aStart < bEnd && bStart < aEnd)`. Pure functions.
 **AC:** unit tests incl. a DST-shift date (documented as N/A for Asia/Karachi but the helper is generic).
 
-### [ ] T-031 · Availability service + endpoint (L) — depends: T-030, T-020
+### [x] T-031 · Availability service + endpoint (L) — depends: T-030, T-020
 `GET /availability?providerId=&serviceId=&date=` per Arch §6.1: weeklyHours → candidates → subtract blocks + live appointments → filter past + 60-day horizon (BR-5).
 **AC:** unit tests: slot at working-hours edge fits exactly; 90-min service near closing excluded; block mid-day removes overlapping candidates; `pending_payment` bookings occupy slots; past-day → empty.
 
-### [ ] T-032 · Appointment model + booking transaction (L) — depends: T-031
+### [x] T-032 · Appointment model + booking transaction (L) — depends: T-031
 Appointment schema + **partial unique index** (Arch §4.5); `POST /appointments` inside a Mongoose transaction per Arch §6.2 (re-validate → conflict check → insert `pending_payment` with `expiresAt`+`priceAtBooking`); map E11000 → 409 `SLOT_TAKEN`.
 **AC:** integration test fires two concurrent identical bookings (mongodb-memory-server replica set) → exactly one succeeds, other gets 409. **This test is the proof for PRD success criterion 3 — do not skip.**
 
-### [ ] T-033 · My appointments + cancel + reschedule API (M) — depends: T-032
+### [x] T-033 · My appointments + cancel + reschedule API (M) — depends: T-032
 `GET /appointments/mine?scope=`, `POST /appointments/:id/cancel` (BR-4 24 h guard, `cancelledBy`), `POST /appointments/:id/reschedule` (24 h guard + transactional conflict check on new slot). All ownership-scoped queries (SEC §3.3 — `{_id, customer}`).
 **AC:** cancel at 23 h → 403 `CANCEL_WINDOW_PASSED`; other user's id → 404; reschedule to taken slot → 409; cancelled slot immediately reappears in availability.
 
-### [ ] T-034 · expirePending job (S) — depends: T-032
+### [x] T-034 · expirePending job (S) — depends: T-032
 node-cron every minute: `pending_payment` past `expiresAt` → `expired` (BR-3).
 **AC:** expired booking's slot returns to availability; job is idempotent.
 
