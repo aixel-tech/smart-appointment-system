@@ -2,7 +2,10 @@ import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout.jsx';
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { RequireAuth } from './features/auth/RequireAuth.jsx';
-import { HomePage } from './pages/HomePage.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
+import { BookingPage } from './pages/BookingPage.jsx';
+import { BookingSuccessPage } from './pages/BookingSuccessPage.jsx';
+import { BookingCancelledPage } from './pages/BookingCancelledPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
@@ -19,9 +22,26 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/book" element={<BookingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/booking/success"
+          element={
+            <RequireAuth>
+              <BookingSuccessPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/booking/cancelled"
+          element={
+            <RequireAuth>
+              <BookingCancelledPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/profile"
           element={
