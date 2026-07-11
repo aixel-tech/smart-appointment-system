@@ -152,7 +152,7 @@ FE §6.2: filter bar, paginated table (stacked cards on mobile), cancel + mark c
 
 ## Phase 7 — Hardening, Deploy, Demo
 
-### [ ] T-070 · Booking-flow rate limits + security checklist run (S) — depends: T-041, T-033
+### [x] T-070 · Booking-flow rate limits + security checklist run (S) — depends: T-041, T-033
 30/15 min limiter on booking/cancel/reschedule; then execute the **full SEC §9 checklist**, fixing anything that fails.
 **AC:** every SEC §9 box checked, evidenced in a `doc/security-checklist-results.md`.
 

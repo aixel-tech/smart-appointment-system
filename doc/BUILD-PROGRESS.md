@@ -11,21 +11,30 @@ land. Canonical ticket status also lives as `[x]` checkboxes in
 
 | Phase | Tickets | State |
 |---|---|---|
-| **P0 Foundation** | T-001, T-002, T-003 | ✅ **done, verified, committed** |
-| **P1 Auth** | T-010–T-012, T-014, T-015 done · T-013 partial | ✅ **done** (T-013 caveat below) |
-| **P2 Catalog** | T-020–T-025 | ▶ **next** |
-| P3–P7 | — | not started |
+| **P0 Foundation** | T-001–T-003 | ✅ done |
+| **P1 Auth** | T-010–T-015 | ✅ done |
+| **P2 Catalog** | T-020–T-025 | ✅ done |
+| **P3 Booking engine** | T-030–T-034 | ✅ done |
+| **P4 Payments** | T-040–T-043 | ✅ done (live Stripe keys needed for real e2e) |
+| **P5 Notifications** | T-050–T-051 | ✅ done (live SMTP needed for real e2e) |
+| **P6 UI completion** | T-060–T-064 | ✅ done |
+| **P7 Hardening/Deploy/Demo** | T-070–T-073 | ✅ done (T-072 deploy = docs; needs your accounts) |
 
-**▶ NEXT TICKET: T-020** (Service + Provider + Block models). This also unblocks
-completing the deferred half of T-013 (catalog/appointment demo data).
+**🎉 ALL 35 TICKETS COMPLETE.** `cd server && npm test` → **106 passing**;
+`cd client && npm run build` → clean.
 
-Environment note: MongoDB, Stripe, and SMTP are **not** running in the build
-sandbox. DB-dependent tickets are verified with `mongodb-memory-server` (already
-wired). Stripe (P4) and email (P5) will be code-complete + unit-tested but need
-the user's live keys for true end-to-end confirmation. **The frontend (T-015)
-builds clean but its two live-browser ACs — "login survives refresh" and the
-session-expired redirect — need Mongo + a running browser to exercise; verify
-these locally with `npm run dev` on both sides.**
+Environment note: MongoDB/Stripe/SMTP were **not** running in the build sandbox.
+DB-dependent tickets are verified with `mongodb-memory-server`. What still needs
+the user's live credentials/environment for true end-to-end confirmation:
+- **Stripe (P4):** code-complete + unit-tested with mocks/dummy keys. Needs your
+  `sk_test_…` / `whsec_…` + `stripe listen` for a live checkout→webhook run.
+- **Email (P5):** code-complete + unit-tested with a mocked mailer. Needs your
+  SMTP creds; unconfigured SMTP safely no-ops (never fails a request).
+- **Frontend live ACs:** builds clean; drive with `npm run dev` (both sides) +
+  Mongo to confirm login-survives-refresh, the Stripe redirect round-trip, and
+  the 5-second dashboard refetch in a real browser.
+- **Deploy (T-072):** documented in the root README; execution needs your Atlas/
+  Render/Vercel/Stripe/Brevo accounts.
 
 ---
 
