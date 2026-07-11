@@ -31,3 +31,20 @@ export function makeAuthLimiter(options = {}) {
 export const authLimiter = makeAuthLimiter({
   skip: () => env.NODE_ENV === 'test',
 });
+
+// Booking-flow limiter: 30 / 15 min / IP on create/cancel/reschedule (SEC §7,
+// T-070). Same test-inert pattern as authLimiter.
+export function makeBookingLimiter(options = {}) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: rateLimited('Too many booking requests. Please slow down.'),
+    ...options,
+  });
+}
+
+export const bookingLimiter = makeBookingLimiter({
+  skip: () => env.NODE_ENV === 'test',
+});
