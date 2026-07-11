@@ -82,7 +82,10 @@ export function AuthProvider({ children }) {
     clearSession();
   }, [clearSession]);
 
-  const value = { user, initializing, login, register, logout };
+  // Merge server-updated fields (e.g. after PATCH /me) into the session user.
+  const updateUser = useCallback((patch) => setUser((prev) => ({ ...prev, ...patch })), []);
+
+  const value = { user, initializing, login, register, logout, updateUser };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
