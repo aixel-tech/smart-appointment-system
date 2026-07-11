@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { makeAuthLimiter } from '../src/middleware/rateLimit.js';
+import { makeAuthLimiter, makeBookingLimiter } from '../src/middleware/rateLimit.js';
 
 // The mounted authLimiter is inert under NODE_ENV=test (so it can't poison the
 // shared-process auth suites); here we drive a fresh live instance to prove the
@@ -26,5 +26,21 @@ describe('authLimiter (10 / 15 min / IP)', () => {
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('RATE_LIMITED');
     expect(blocked.body.error.message).toMatch(/too many/i);
+  });
+});
+
+describe('bookingLimiter (30 / 15 min / IP)', () => {
+  it('allows 30 requests then 429s the 31st', async () => {
+    const app = express();
+    app.set('trust proxy', 1);
+    app.post('/book', makeBookingLimiter(), (req, res) => res.json({ ok: true }));
+
+    for (let i = 0; i < 30; i++) {
+      const res = await request(app).post('/book');
+      expect(res.status).toBe(200);
+    }
+    const blocked = await request(app).post('/book');
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMITED');
   });
 });
