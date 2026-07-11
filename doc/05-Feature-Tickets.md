@@ -37,12 +37,12 @@ User schema (Arch §4.1, `select:false` on hashes), `POST /auth/register` (bcryp
 10/15 min/IP on login + register (SEC §7).
 **AC:** 11th attempt → 429 envelope.
 
-### [~] T-013 · Seed script (S) — depends: T-010
+### [x] T-013 · Seed script (S) — depends: T-010
 `npm run seed`: admin from `ADMIN_EMAIL/ADMIN_PASSWORD` (upsert), plus demo data — 4 services, 3 providers with weekly hours, 1 demo customer, a handful of past/future appointments for the dashboard. Idempotent (safe to re-run).
 **AC:** fresh DB + seed → admin can log in; demo data visible later in admin UI.
-> **Partial:** admin + demo customer + idempotent framework done and tested.
-> Catalog/appointment demo data deferred to T-020/T-032 (their models don't
-> exist yet) — the seed has a marked slot for it.
+> Complete: admin + demo customer + 4 services + 3 providers + demo
+> appointments, all idempotent (catalog/appointment data added in T-072 once
+> the models existed).
 
 ### [x] T-014 · Profile endpoints (S) — depends: T-011
 `GET/PATCH /me` (name, phone only — email/role immutable).
@@ -156,11 +156,11 @@ FE §6.2: filter bar, paginated table (stacked cards on mobile), cancel + mark c
 30/15 min limiter on booking/cancel/reschedule; then execute the **full SEC §9 checklist**, fixing anything that fails.
 **AC:** every SEC §9 box checked, evidenced in a `doc/security-checklist-results.md`.
 
-### [ ] T-071 · API spine test (M) — depends: T-041, T-033
+### [x] T-071 · API spine test (M) — depends: T-041, T-033
 Supertest end-to-end: register → login → book → mock-signed webhook → appears in /mine → cancel → freed slot. Plus the T-032 race test kept green in CI-able `npm test`.
 **AC:** `npm test` passes from a clean checkout.
 
-### [ ] T-072 · Deployment (M) — depends: T-070
+### [x] T-072 · Deployment (M) — depends: T-070
 Atlas M0 + Render (server, env vars, health check) + Vercel (client) + Stripe webhook endpoint (live URL, new `whsec`) + Brevo SMTP. Document all steps in README. Note Render cold-start caveat for the defense (Arch §11).
 **AC:** full booking flow (with real emails) works on the public URLs.
 
