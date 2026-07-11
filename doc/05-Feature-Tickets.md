@@ -102,51 +102,51 @@ node-cron every minute: `pending_payment` past `expiresAt` → `expired` (BR-3).
 
 ## Phase 4 — Payments
 
-### [ ] T-040 · Stripe Checkout session creation (M) — depends: T-032
+### [x] T-040 · Stripe Checkout session creation (M) — depends: T-032
 Extend `POST /appointments`: after commit, create Checkout Session (server-side amount from `priceAtBooking` — SEC §5; metadata `appointmentId`; success/cancel URLs from `CLIENT_URL`), save `stripeSessionId`, return `{checkoutUrl}`. On Stripe failure → mark appointment `expired`, return 502.
 **AC:** manual test with Stripe test key redirects to a correct-amount Checkout page.
 
-### [ ] T-041 · Stripe webhook (M) — depends: T-040
+### [x] T-041 · Stripe webhook (M) — depends: T-040
 `POST /webhooks/stripe` with `express.raw()` mounted **before** the json parser (SEC §5 — known footgun), signature verification, `checkout.session.completed` → confirm per Arch §6.3 (idempotent; expired-then-paid edge logged for admin).
 **AC:** bad signature → 400 & status unchanged; valid event → `confirmed`+`paidAt`; replay → no-op; SEC checklist webhook items pass. Document `stripe listen` usage in README.
 
-### [ ] T-042 · FE: booking wizard (L) — depends: T-015, T-031, T-040
+### [x] T-042 · FE: booking wizard (L) — depends: T-015, T-031, T-040
 `/book` four-step wizard per FE §5.2 incl. "Any provider" merge (FE-03), login redirect preserving selections, 409 graceful recovery, redirect to `checkoutUrl`.
 **AC:** FE §9 items 2 (through Stripe redirect) & 3.
 
-### [ ] T-043 · FE: landing + payment result pages (M) — depends: T-042, T-041
+### [x] T-043 · FE: landing + payment result pages (M) — depends: T-042, T-041
 Landing with ServiceCards (FE §5.1); `/booking/success` polling → confirmed state (never claims success early — SEC §5); `/booking/cancelled` with retry.
 **AC:** paying with `4242…` test card lands on success page showing confirmed booking.
 
 ## Phase 5 — Notifications
 
-### [ ] T-050 · Mailer + transactional emails (M) — depends: T-041, T-033
+### [x] T-050 · Mailer + transactional emails (M) — depends: T-041, T-033
 Nodemailer SMTP wrapper (Arch §7); templates: confirmation (on webhook), cancellation (customer- and admin-initiated), reschedule. Fire-and-forget with error logging — email failure never fails the request.
 **AC:** each event delivers a well-formed email (manual check); SMTP outage doesn't 500 the API.
 
-### [ ] T-051 · Reminder job (M) — depends: T-050
+### [x] T-051 · Reminder job (M) — depends: T-050
 node-cron q15 min per Arch §6.4/BR-6: confirmed, start within [now+23 h, now+25 h], `reminderSentAt:null` → send + stamp. `REMINDER_OFFSET_MINUTES` demo override.
 **AC:** unit test on window+idempotency (run twice → one send); cancelled bookings never reminded; demo mode fires within minutes — **this is the PRD success criterion 4 demo**.
 
 ## Phase 6 — Customer & Admin UI completion
 
-### [ ] T-060 · FE: my appointments page (M) — depends: T-033, T-043
+### [x] T-060 · FE: my appointments page (M) — depends: T-033, T-043
 FE §5.4: tabs, AppointmentCards, 24 h-aware cancel with ConfirmDialog, reschedule modal reusing the slot picker.
 **AC:** FE §9 item 4.
 
-### [ ] T-061 · Admin appointments API + stats endpoint (M) — depends: T-033
+### [x] T-061 · Admin appointments API + stats endpoint (M) — depends: T-033
 `GET /admin/appointments` (filters + pagination), `POST /admin/appointments/:id/cancel` (no 24 h limit, emails customer), `POST /admin/appointments/:id/status` (completed/no_show, past confirmed only — BR-7 whitelist), `GET /admin/stats` via aggregation (today count, week count, month revenue = sum `priceAtBooking` of paid non-cancelled, last-30-days series).
 **AC:** invalid transition (e.g. completed→cancelled) → 400; stats match seeded data by hand-check.
 
-### [ ] T-062 · FE: admin dashboard (M) — depends: T-061, T-024
+### [x] T-062 · FE: admin dashboard (M) — depends: T-061, T-024
 FE §6.1: three StatCards, Recharts 30-day chart, today's schedule with `refetchInterval: 5000`.
 **AC:** new booking appears ≤5 s without manual refresh — **PRD success criterion 2 demo**; FE §9 item 5.
 
-### [ ] T-063 · FE: admin appointments page (M) — depends: T-061, T-024
+### [x] T-063 · FE: admin appointments page (M) — depends: T-061, T-024
 FE §6.2: filter bar, paginated table (stacked cards on mobile), cancel + mark completed/no-show actions.
 **AC:** filters combine correctly; actions update via refetch with toasts.
 
-### [ ] T-064 · FE: profile page + polish pass (S) — depends: T-014, T-060
+### [x] T-064 · FE: profile page + polish pass (S) — depends: T-014, T-060
 `/profile` form; 404 page; ErrorBoundary; favicon/title; empty/loading states audit across all pages.
 **AC:** FE §9 item 1 (mobile 360 px, no horizontal scroll anywhere).
 
