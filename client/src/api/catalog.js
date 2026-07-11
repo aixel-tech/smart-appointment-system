@@ -22,3 +22,12 @@ export const listBlocks = (params) =>
   api.get('/admin/blocks', { params }).then((r) => r.data.blocks);
 export const createBlock = (data) => api.post('/admin/blocks', data).then((r) => r.data.block);
 export const deleteBlock = (id) => api.delete(`/admin/blocks/${id}`).then((r) => r.data);
+
+// --- Admin appointments + stats ------------------------------------------
+export const getStats = () => api.get('/admin/stats').then((r) => r.data);
+export const listAdminAppointments = (params) =>
+  api.get('/admin/appointments', { params }).then((r) => r.data); // { appointments, total, page, pages }
+export const adminCancelAppointment = (id) =>
+  api.post(`/admin/appointments/${id}/cancel`).then((r) => r.data.appointment);
+export const adminSetAppointmentStatus = (id, status) =>
+  api.post(`/admin/appointments/${id}/status`, { status }).then((r) => r.data.appointment);
