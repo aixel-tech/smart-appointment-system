@@ -3,6 +3,9 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { User } from '../src/models/User.js';
+import { Service } from '../src/models/Service.js';
+import { Provider } from '../src/models/Provider.js';
+import { Appointment } from '../src/models/Appointment.js';
 import { runSeed } from '../src/seeds/seed.js';
 import { startTestDb, stopTestDb, clearDb } from './helpers/db.js';
 
@@ -45,12 +48,28 @@ describe('seed script', () => {
     expect(customer.role).toBe('customer');
   });
 
-  it('is idempotent — re-running does not duplicate accounts', async () => {
+  it('seeds catalog + demo appointments for the dashboard', async () => {
+    await runSeed(silent);
+    expect(await Service.countDocuments()).toBe(4);
+    expect(await Provider.countDocuments()).toBe(3);
+    expect(await Appointment.countDocuments()).toBeGreaterThan(0);
+    // Providers offer the services and have weekly hours.
+    const provider = await Provider.findOne({ name: 'Dr. Ayesha Khan' });
+    expect(provider.services).toHaveLength(4);
+    expect(provider.weeklyHours.length).toBeGreaterThan(0);
+  });
+
+  it('is idempotent — re-running does not duplicate data', async () => {
     await runSeed(silent);
     await runSeed(silent);
 
     expect(await User.countDocuments({ email: ADMIN_EMAIL })).toBe(1);
     expect(await User.countDocuments({ email: 'customer@demo.test' })).toBe(1);
+    expect(await Service.countDocuments()).toBe(4);
+    expect(await Provider.countDocuments()).toBe(3);
+    const appts = await Appointment.countDocuments();
+    await runSeed(silent);
+    expect(await Appointment.countDocuments()).toBe(appts); // no pile-up
   });
 
   it('fails clearly when admin credentials are absent', async () => {
