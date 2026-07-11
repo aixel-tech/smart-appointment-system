@@ -6,12 +6,14 @@ import { LandingPage } from './pages/LandingPage.jsx';
 import { BookingPage } from './pages/BookingPage.jsx';
 import { BookingSuccessPage } from './pages/BookingSuccessPage.jsx';
 import { BookingCancelledPage } from './pages/BookingCancelledPage.jsx';
+import { AppointmentsPage } from './pages/AppointmentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ForbiddenPage } from './pages/ForbiddenPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
+import { AdminAppointmentsPage } from './pages/admin/AdminAppointmentsPage.jsx';
 import { AdminServicesPage } from './pages/admin/AdminServicesPage.jsx';
 import { AdminProvidersPage } from './pages/admin/AdminProvidersPage.jsx';
 import { AdminBlocksPage } from './pages/admin/AdminBlocksPage.jsx';
@@ -43,6 +45,14 @@ export default function App() {
           }
         />
         <Route
+          path="/appointments"
+          element={
+            <RequireAuth>
+              <AppointmentsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/profile"
           element={
             <RequireAuth>
@@ -64,6 +74,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboardPage />} />
+        <Route path="appointments" element={<AdminAppointmentsPage />} />
         <Route path="services" element={<AdminServicesPage />} />
         <Route path="providers" element={<AdminProvidersPage />} />
         <Route path="blocks" element={<AdminBlocksPage />} />
