@@ -164,7 +164,7 @@ Supertest end-to-end: register → login → book → mock-signed webhook → ap
 Atlas M0 + Render (server, env vars, health check) + Vercel (client) + Stripe webhook endpoint (live URL, new `whsec`) + Brevo SMTP. Document all steps in README. Note Render cold-start caveat for the defense (Arch §11).
 **AC:** full booking flow (with real emails) works on the public URLs.
 
-### [ ] T-073 · Demo prep (S) — depends: T-072, T-062
+### [x] T-073 · Demo prep (S) — depends: T-072, T-062
 Re-run seed against production DB with presentable data; write `doc/demo-script.md` following FE §9 order incl. two-browser race and fast-reminder demo (`REMINDER_OFFSET_MINUTES`); screenshots for the FYP report.
 **AC:** a teammate can run the whole demo from the script alone in <10 min.
 
