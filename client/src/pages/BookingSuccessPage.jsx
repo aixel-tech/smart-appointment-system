@@ -21,8 +21,8 @@ function InfoItem({ icon, label, value, subvalue }) {
         </svg>
       </div>
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
-        <p className="mt-1 font-bold leading-5 text-slate-950">{value}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+        <p className="mt-1 font-semibold leading-5 text-slate-950">{value}</p>
         {subvalue && <p className="mt-1 text-sm leading-5 text-slate-600">{subvalue}</p>}
       </div>
     </div>
@@ -35,7 +35,7 @@ function LoadingState({ timedOut }) {
       <div className="flex justify-center text-primary">
         <Spinner className="h-10 w-10" />
       </div>
-      <h1 className="mt-6 text-2xl font-bold text-slate-950">Confirming your booking</h1>
+      <h1 className="mt-6 text-2xl font-semibold text-slate-950">Confirming your booking</h1>
       <p className="mt-3 text-slate-600">
         {timedOut
           ? 'This is taking longer than expected. Check My appointments in a moment.'
@@ -81,8 +81,8 @@ export function BookingSuccessPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 text-center">
-      <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-teal-100 text-primary shadow-sm">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-20 w-20">
+      <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-teal-100 text-primary shadow-sm">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-14 w-14">
           <path
             fill="currentColor"
             d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 13.6-3.6-3.5 1.4-1.5 2.2 2.2 4.9-5 1.5 1.5-6.4 6.3Z"
@@ -90,8 +90,8 @@ export function BookingSuccessPage() {
         </svg>
       </div>
 
-      <h1 className="mt-8 text-5xl font-bold tracking-normal text-slate-950">Appointment Confirmed!</h1>
-      <p className="mx-auto mt-4 max-w-xl text-xl leading-8 text-slate-700">
+      <h1 className="mt-7 text-4xl font-semibold tracking-normal text-slate-950">Appointment Confirmed!</h1>
+      <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600">
         Your booking is all set. We&apos;ve sent a confirmation email with all the details to your inbox.
       </p>
       {paymentMode === 'placeholder' && (
@@ -144,7 +144,7 @@ export function BookingSuccessPage() {
             />
             <button
               type="button"
-              className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-lg border border-primary bg-white text-lg font-medium text-primary transition hover:bg-teal-50"
+              className="mt-5 flex h-14 w-full items-center justify-center gap-3 rounded-lg border border-primary bg-white text-base font-medium text-primary transition hover:bg-teal-50"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6">
                 <path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-12A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v8.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V10Zm-5 4h-2v2h-2v-2H9v-2h2v-2h2v2h2v2Z" />
@@ -168,19 +168,19 @@ export function BookingSuccessPage() {
 
       <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
         <Link to="/appointments">
-          <Button className="h-14 px-10 text-lg">
+          <Button className="h-12 px-8">
             View My Appointments
             <span aria-hidden="true">-&gt;</span>
           </Button>
         </Link>
-        <Link to="/book" className="inline-flex h-14 items-center px-8 text-lg font-medium text-slate-600 hover:text-primary">
+        <Link to="/book" className="inline-flex h-12 items-center px-6 text-base font-medium text-slate-600 hover:text-primary">
           + Book Another
         </Link>
       </div>
 
       <p className="mt-8 text-sm text-slate-600">
         Need to reschedule? You can manage your appointment from the{' '}
-        <Link to="/appointments" className="font-bold text-primary hover:underline">
+        <Link to="/appointments" className="font-semibold text-primary hover:underline">
           User Dashboard
         </Link>
         .

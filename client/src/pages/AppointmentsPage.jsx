@@ -31,10 +31,10 @@ function StatCard({ label, value, tone = 'light', icon }) {
         </svg>
       </div>
       <div>
-        <p className={`text-xs font-bold uppercase tracking-[0.18em] ${dark ? 'text-white/80' : 'text-slate-500'}`}>
+        <p className={`text-xs font-semibold uppercase tracking-[0.16em] ${dark ? 'text-white/80' : 'text-slate-500'}`}>
           {label}
         </p>
-        <p className="mt-1 text-3xl font-bold tracking-normal">{value}</p>
+        <p className="mt-1 text-2xl font-semibold tracking-normal">{value}</p>
       </div>
     </div>
   );
@@ -53,8 +53,8 @@ function AppointmentRow({ appointment, index, onCancel, onReschedule, showAction
           {status === 'confirmed' && <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white bg-green-500" />}
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-tight text-primary">{service?.name}</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-normal text-slate-950">{provider?.name}</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">{service?.name}</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-normal text-slate-950">{provider?.name}</h2>
           <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
               <path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-12A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v8.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V10Z" />
@@ -136,8 +136,8 @@ export function AppointmentsPage() {
   return (
     <div className="mx-auto max-w-7xl">
       <section>
-        <h1 className="text-5xl font-bold tracking-normal text-slate-950">My Appointments</h1>
-        <p className="mt-5 text-xl text-slate-700">Manage your upcoming services and review your history.</p>
+        <h1 className="text-3xl font-semibold tracking-normal text-slate-950">My Appointments</h1>
+        <p className="mt-3 text-base text-slate-600">Manage your upcoming services and review your history.</p>
       </section>
 
       <section className="mt-10 grid gap-6 md:grid-cols-3">
@@ -218,10 +218,10 @@ export function AppointmentsPage() {
       <section className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px]">
         <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-9 shadow-sm">
           <div className="relative z-10 max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-normal text-primary">Book a new session today.</h2>
-            <p className="mt-6 text-xl leading-8 text-slate-700">
+            <h2 className="text-2xl font-semibold tracking-normal text-primary">Book a new session today.</h2>
+            <p className="mt-4 text-base leading-7 text-slate-700">
               Discover top-rated providers in your area. Use code{' '}
-              <span className="font-bold text-primary">SMART20</span> for 20% off your next booking.
+              <span className="font-semibold text-primary">SMART20</span> for 20% off your next booking.
             </p>
             <Link to="/book" className="mt-9 inline-block">
               <Button className="h-12 rounded-full bg-slate-950 px-10 hover:bg-slate-800">Explore Services</Button>
@@ -238,7 +238,7 @@ export function AppointmentsPage() {
               <path fill="currentColor" d="M12 3a8 8 0 0 0-8 8v4a3 3 0 0 0 3 3h2v-7H6a6 6 0 0 1 12 0h-3v7h2a3 3 0 0 0 3-3v-4a8 8 0 0 0-8-8Zm-2 12h4v2h-4v-2Z" />
             </svg>
           </div>
-          <h2 className="mt-5 text-2xl font-bold text-slate-950">Need help?</h2>
+          <h2 className="mt-5 text-xl font-semibold text-slate-950">Need help?</h2>
           <p className="mt-4 leading-6 text-slate-700">Our support team is available 24/7 for any questions.</p>
           <button type="button" className="mt-7 font-semibold text-slate-700 underline hover:text-primary">
             Contact Support

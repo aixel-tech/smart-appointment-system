@@ -24,11 +24,12 @@ export function MainLayout() {
       {useSidebar ? (
         <div className="flex min-h-screen bg-slate-50">
           <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-white px-5 py-6 lg:flex lg:flex-col">
-            <Link to="/" className="text-2xl font-bold tracking-normal text-primary">
+            <Link to="/dashboard" className="text-xl font-semibold tracking-normal text-primary">
               Smart Appointments
             </Link>
 
             <nav className="mt-10 space-y-2">
+              <SidebarLink to="/dashboard" label="Dashboard" icon="dashboard" />
               <SidebarLink to="/appointments" label="My Appointments" icon="calendar" />
               <SidebarLink to="/book" label="Book Services" icon="plus" />
               <SidebarLink to="/profile" label="Settings" icon="settings" />
@@ -37,7 +38,7 @@ export function MainLayout() {
 
             <div className="mt-auto rounded-xl bg-teal-50 p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
                   {(user.name?.[0] || user.email?.[0] || 'U').toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -54,7 +55,7 @@ export function MainLayout() {
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
               <div className="flex items-center justify-between gap-3">
-                <Link to="/" className="text-lg font-bold text-primary">
+                <Link to="/dashboard" className="text-lg font-semibold text-primary">
                   Smart Appointments
                 </Link>
                 <Button variant="ghost" onClick={handleLogout}>
@@ -62,6 +63,7 @@ export function MainLayout() {
                 </Button>
               </div>
               <nav className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                <MobileLink to="/dashboard" label="Dashboard" />
                 <MobileLink to="/appointments" label="Appointments" />
                 <MobileLink to="/book" label="Book" />
                 <MobileLink to="/profile" label="Settings" />
@@ -193,6 +195,8 @@ function MobileLink({ to, label }) {
 
 function NavIcon({ name }) {
   const paths = {
+    dashboard:
+      'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z',
     calendar:
       'M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-12A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v8.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V10Z',
     plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z',

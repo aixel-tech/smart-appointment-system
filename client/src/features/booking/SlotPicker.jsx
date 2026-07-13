@@ -35,7 +35,7 @@ function SlotGroup({ title, tone, slots, selectedStart, anyMode, onSelect }) {
 
   return (
     <section>
-      <div className={`mb-4 flex items-center gap-2 text-sm font-bold uppercase ${tone}`}>
+      <div className={`mb-4 flex items-center gap-2 text-sm font-semibold uppercase ${tone}`}>
         <span className="h-2 w-2 rounded-full bg-current" />
         {title}
       </div>
@@ -84,14 +84,14 @@ export function SlotPicker({ serviceId, providerId, providers, onSelect, selecte
   return (
     <div className="mt-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-normal text-slate-950">Schedule your visit</h1>
+        <h1 className="text-2xl font-semibold tracking-normal text-slate-950">Schedule your visit</h1>
         <p className="mt-2 text-sm text-slate-600">Choose a date and available time slot.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-950">{formatInBusinessTz(`${date}T00:00:00Z`, 'MMMM yyyy')}</h2>
+            <h2 className="text-lg font-semibold text-slate-950">{formatInBusinessTz(`${date}T00:00:00Z`, 'MMMM yyyy')}</h2>
             <div className="flex gap-2">
               <button type="button" className="rounded-lg p-1 text-slate-600 transition hover:bg-slate-100">
                 &lt;
@@ -131,8 +131,8 @@ export function SlotPicker({ serviceId, providerId, providers, onSelect, selecte
         </div>
 
         <div className="rounded-xl border border-teal-200 bg-teal-50 p-7">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">Currently Selected</p>
-          <h2 className="mt-4 text-3xl font-bold tracking-normal text-teal-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Currently Selected</p>
+          <h2 className="mt-4 text-2xl font-semibold tracking-normal text-teal-500">
             {formatInBusinessTz(`${date}T00:00:00Z`, 'EEEE, MMM d')}
           </h2>
           <p className="mt-5 text-sm leading-6 text-slate-700">
@@ -153,7 +153,7 @@ export function SlotPicker({ serviceId, providerId, providers, onSelect, selecte
 
       <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-200 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-2xl font-bold text-slate-950">Select a Time Slot</h2>
+          <h2 className="text-xl font-semibold text-slate-950">Select a Time Slot</h2>
           <div className="inline-flex items-center gap-2 self-start rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-primary sm:self-auto">
             <span className="h-2 w-2 rounded-full bg-primary" />
             All times in {BUSINESS_TZ} (Local)

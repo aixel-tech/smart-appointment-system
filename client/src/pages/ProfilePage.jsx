@@ -52,8 +52,8 @@ export function ProfilePage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Settings</p>
-          <h1 className="mt-3 text-5xl font-bold tracking-normal text-slate-950">Profile & preferences</h1>
-          <p className="mt-4 max-w-2xl text-lg text-slate-600">
+          <h1 className="mt-3 text-3xl font-semibold tracking-normal text-slate-950">Profile & preferences</h1>
+          <p className="mt-3 max-w-2xl text-base text-slate-600">
             Manage your personal details, contact information, and appointment notifications.
           </p>
         </div>
@@ -63,13 +63,13 @@ export function ProfilePage() {
         <aside className="space-y-6">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-4">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-3xl font-bold text-white">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-white">
                 {(user?.name?.[0] || user?.email?.[0] || 'U').toUpperCase()}
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-2xl font-bold text-slate-950">{user?.name || 'Customer'}</h2>
+                <h2 className="truncate text-xl font-semibold text-slate-950">{user?.name || 'Customer'}</h2>
                 <p className="mt-1 truncate text-sm text-slate-500">{user?.email}</p>
-                <span className="mt-3 inline-flex rounded-full bg-teal-50 px-3 py-1 text-xs font-bold uppercase text-primary">
+                <span className="mt-3 inline-flex rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase text-primary">
                   {user?.role || 'customer'}
                 </span>
               </div>
@@ -77,7 +77,7 @@ export function ProfilePage() {
           </div>
 
           <div className="rounded-xl border border-teal-200 bg-teal-50 p-6">
-            <h3 className="text-lg font-bold text-primary">Booking profile</h3>
+            <h3 className="text-lg font-semibold text-primary">Booking profile</h3>
             <p className="mt-3 text-sm leading-6 text-slate-700">
               Your saved details are used to prefill future appointment bookings and reminders.
             </p>
@@ -88,7 +88,7 @@ export function ProfilePage() {
           <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-5">
               <div>
-                <h2 className="text-xl font-bold text-slate-950">Personal information</h2>
+                <h2 className="text-xl font-semibold text-slate-950">Personal information</h2>
                 <p className="mt-1 text-sm text-slate-500">Update your customer profile details.</p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function ProfilePage() {
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-950">Notification preferences</h2>
+            <h2 className="text-xl font-semibold text-slate-950">Notification preferences</h2>
             <p className="mt-1 text-sm text-slate-500">Choose how Smart Appointments keeps you updated.</p>
             <div className="mt-5 space-y-3">
               <PreferenceRow title="Appointment reminders" description="Receive reminders before upcoming bookings." />
@@ -127,7 +127,7 @@ export function ProfilePage() {
 
           <section className="grid gap-6 md:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-950">Security</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Security</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">
                 Password and session controls can be added here as the account area grows.
               </p>
@@ -136,7 +136,7 @@ export function ProfilePage() {
               </Button>
             </div>
             <div className="rounded-xl bg-primary p-6 text-white shadow-sm">
-              <h2 className="text-lg font-bold">Need help?</h2>
+              <h2 className="text-lg font-semibold">Need help?</h2>
               <p className="mt-3 text-sm leading-6 text-teal-50">
                 Contact support if your account details need manual correction.
               </p>

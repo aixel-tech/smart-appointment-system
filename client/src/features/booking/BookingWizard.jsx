@@ -150,7 +150,7 @@ export function BookingWizard() {
           <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-sm font-medium text-primary">Step 1 of 4</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-normal text-slate-950">Choose a service</h1>
+              <h1 className="mt-2 text-2xl font-semibold tracking-normal text-slate-950">Choose a service</h1>
             </div>
             <label className="relative block md:w-[400px]">
               <span className="sr-only">Search services</span>
@@ -277,7 +277,7 @@ function Stepper({ step, onJump }) {
             type="button"
             disabled={i > step}
             onClick={() => onJump(i)}
-            className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition ${
+            className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition ${
               i <= step ? 'bg-primary text-white' : 'bg-slate-200 text-slate-500'
             } ${i < step ? 'cursor-pointer hover:-translate-y-0.5' : ''}`}
           >
@@ -311,7 +311,7 @@ function BookingServiceCard({ service, onSelect }) {
           {category}
         </span>
       </div>
-      <h2 className="mt-6 text-2xl font-bold tracking-normal text-slate-950">{service.name}</h2>
+      <h2 className="mt-6 text-xl font-semibold tracking-normal text-slate-950">{service.name}</h2>
       <p className="mt-3 min-h-12 text-sm leading-6 text-slate-600 line-clamp-2">
         {service.description}
       </p>
@@ -322,7 +322,7 @@ function BookingServiceCard({ service, onSelect }) {
           </svg>
           {service.durationMinutes} mins
         </span>
-        <span className="text-2xl font-bold text-primary">{formatPrice(service.price)}</span>
+        <span className="text-xl font-semibold text-primary">{formatPrice(service.price)}</span>
       </div>
       <Button className="mt-6 h-11 w-full shadow-lg shadow-teal-900/15 transition group-hover:-translate-y-0.5" onClick={() => onSelect(service)}>
         Select
@@ -342,8 +342,8 @@ function ProviderStep({ service, providers, onChangeService, onSelectProvider })
             </svg>
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Service</p>
-            <h2 className="truncate text-xl font-bold text-slate-950">{service?.name}</h2>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Selected Service</p>
+            <h2 className="truncate text-lg font-semibold text-slate-950">{service?.name}</h2>
             <p className="mt-1 text-sm text-slate-600">
               {service?.durationMinutes} minutes • {service ? formatPrice(service.price) : ''}
             </p>
@@ -362,7 +362,7 @@ function ProviderStep({ service, providers, onChangeService, onSelectProvider })
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-normal text-slate-950">Select a provider</h1>
+        <h1 className="text-2xl font-semibold tracking-normal text-slate-950">Select a provider</h1>
         <p className="mt-2 text-sm text-slate-600">Choose from our network of qualified specialists.</p>
       </div>
 
@@ -377,7 +377,7 @@ function ProviderStep({ service, providers, onChangeService, onSelectProvider })
               <path fill="currentColor" d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3ZM8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3Zm0 2c-2.7 0-6 1.3-6 4v2h12v-2c0-2.7-3.3-4-6-4Zm8 0c-.4 0-.8 0-1.2.1.8.7 1.2 1.7 1.2 2.9v3h6v-2c0-2.7-3.3-4-6-4Z" />
             </svg>
           </div>
-          <h2 className="mt-6 text-xl font-bold text-slate-950">Any Available</h2>
+          <h2 className="mt-6 text-xl font-semibold text-slate-950">Any Available</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             Find the earliest possible time with any qualified provider.
           </p>
@@ -409,25 +409,25 @@ function ProviderCard({ provider, fallback, onSelect }) {
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           loading="lazy"
         />
-        <div className="absolute right-4 top-4 flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-sm font-bold text-slate-900 shadow-sm">
+        <div className="absolute right-4 top-4 flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-sm font-semibold text-slate-900 shadow-sm">
           <span className="text-amber-600">★</span>
           {fallback.rating}
         </div>
       </div>
       <div className="p-5">
-        <h2 className="text-xl font-bold text-slate-950">{provider.name}</h2>
+        <h2 className="text-xl font-semibold text-slate-950">{provider.name}</h2>
         <p className="mt-1 text-sm font-semibold text-primary">{provider.title || 'Provider'}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {fallback.tags.map((tag) => (
-            <span key={tag} className="rounded bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase text-slate-600">
+            <span key={tag} className="rounded bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase text-slate-600">
               {tag}
             </span>
           ))}
         </div>
         <div className="mt-5 flex items-end justify-between border-t border-slate-200 pt-4">
           <div>
-            <p className="text-[10px] font-bold uppercase text-slate-500">Next available</p>
-            <p className="mt-1 text-sm font-bold leading-4 text-primary">{fallback.next}</p>
+            <p className="text-[10px] font-semibold uppercase text-slate-500">Next available</p>
+            <p className="mt-1 text-sm font-semibold leading-4 text-primary">{fallback.next}</p>
           </div>
           <Button className="h-10 px-5" onClick={onSelect}>
             Select
@@ -446,7 +446,7 @@ function BookingSummary({ service, provider, anyProvider, slot, canProceed, step
     <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
         <div className="flex items-center justify-between bg-primary px-6 py-5 text-white">
-          <h2 className="text-sm font-bold uppercase tracking-wider">Booking Summary</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider">Booking Summary</h2>
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
             <path fill="currentColor" d="M5 7h14l-1.2 12H6.2L5 7Zm4-4h6l1.5 3h-2.2l-.5-1h-3.6l-.5 1H7.5L9 3Z" />
           </svg>
@@ -459,33 +459,33 @@ function BookingSummary({ service, provider, anyProvider, slot, canProceed, step
                   <path fill="currentColor" d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-12A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v8.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V10Z" />
                 </svg>
               </div>
-              <h3 className="mt-6 text-2xl font-bold text-slate-950">Your basket is empty</h3>
+              <h3 className="mt-6 text-xl font-semibold text-slate-950">Your basket is empty</h3>
               <p className="mt-4 text-sm leading-6 text-slate-600">
                 Choose a service from the list to begin your booking journey.
               </p>
             </div>
           ) : (
             <div>
-              <h3 className="text-2xl font-bold text-slate-950">Booking Summary</h3>
+              <h3 className="text-xl font-semibold text-slate-950">Booking Summary</h3>
               <div className="mt-7 space-y-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Service</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Service</p>
                   <div className="mt-2 flex items-start justify-between gap-4">
                     <div>
-                      <p className="font-bold text-slate-950">{service.name}</p>
+                      <p className="font-semibold text-slate-950">{service.name}</p>
                       <p className="mt-1 text-sm text-slate-600">Duration: {service.durationMinutes} minutes</p>
                     </div>
-                    <p className="font-bold text-slate-950">{formatPrice(service.price)}</p>
+                    <p className="font-semibold text-slate-950">{formatPrice(service.price)}</p>
                   </div>
                 </div>
                 <div className="border-t border-slate-200 pt-5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Provider</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Provider</p>
                   <div className="mt-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-600">
                     {providerLabel || 'Please select a provider...'}
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Time Slot</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Time Slot</p>
                   <div className="mt-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-600">
                     {timeLabel}
                   </div>
@@ -493,8 +493,8 @@ function BookingSummary({ service, provider, anyProvider, slot, canProceed, step
               </div>
               <div className="mt-7 border-t border-slate-200 pt-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-xl font-bold text-slate-950">Total</span>
-                  <span className="text-2xl font-bold text-primary">{formatPrice(service.price)}</span>
+                  <span className="text-lg font-semibold text-slate-950">Total</span>
+                  <span className="text-xl font-semibold text-primary">{formatPrice(service.price)}</span>
                 </div>
               </div>
             </div>
@@ -520,8 +520,8 @@ function BookingSummary({ service, provider, anyProvider, slot, canProceed, step
       </div>
       <div className="rounded-xl border border-teal-200 bg-teal-50 p-6">
         <div className="flex items-center gap-3 text-primary">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-primary text-sm font-bold">i</span>
-          <h3 className="text-lg font-bold">Flexible Scheduling</h3>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-primary text-sm font-semibold">i</span>
+          <h3 className="text-lg font-semibold">Flexible Scheduling</h3>
         </div>
         <p className="mt-4 text-sm leading-6 text-slate-700">
           Cancel or reschedule for free up to 24 hours before your appointment time.
@@ -544,8 +544,8 @@ function DetailTile({ icon, label, title, subtitle, image }) {
         </div>
       )}
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
-        <p className="mt-1 font-bold text-slate-950">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+        <p className="mt-1 font-semibold text-slate-950">{title}</p>
         {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
       </div>
     </div>
@@ -622,7 +622,7 @@ function ReviewStep({ service, provider, slot, user, submitting, onBack, onConfi
           <div className="relative">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg font-semibold text-slate-950">Payment method</h2>
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase text-amber-700">
+              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase text-amber-700">
                 Coming soon
               </span>
             </div>
@@ -654,7 +654,7 @@ function ReviewStep({ service, provider, slot, user, submitting, onBack, onConfi
               <span>Rs 0</span>
             </div>
             <div className="border-t border-slate-200 pt-4">
-              <div className="flex justify-between text-lg font-bold">
+              <div className="flex justify-between text-lg font-semibold">
                 <span>Total</span>
                 <span className="text-primary">{price}</span>
               </div>
