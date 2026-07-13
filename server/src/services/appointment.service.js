@@ -22,7 +22,7 @@ export async function listMine({ customerId, scope = 'upcoming', now = new Date(
   filter.start = scope === 'past' ? { $lt: now } : { $gte: now };
   return Appointment.find(filter)
     .sort({ start: scope === 'past' ? -1 : 1 })
-    .populate('provider', 'name title')
+    .populate('provider', 'name title photoUrl')
     .populate('service', 'name durationMinutes price');
 }
 
