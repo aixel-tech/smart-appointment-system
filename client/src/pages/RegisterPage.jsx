@@ -1,11 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import { registerSchema } from '../features/auth/schemas.js';
 import { applyServerErrors } from '../features/auth/applyServerErrors.js';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { AuthShell } from '../features/auth/AuthShell.jsx';
 
 export function RegisterPage() {
   const { user, register: registerUser } = useAuth();
@@ -35,21 +36,20 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-8 bg-white rounded-xl shadow-sm p-8">
-      <h1 className="text-2xl font-semibold text-slate-900">Create your account</h1>
-      <p className="mt-1 text-sm text-slate-600">Book appointments in seconds.</p>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+    <AuthShell mode="register" next={next}>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
         <FormField
           label="Full name"
           autoComplete="name"
+          placeholder="Your full name"
           error={errors.name?.message}
           {...register('name')}
         />
         <FormField
-          label="Email"
+          label="Email Address"
           type="email"
           autoComplete="email"
+          placeholder="name@company.com"
           error={errors.email?.message}
           {...register('email')}
         />
@@ -57,6 +57,7 @@ export function RegisterPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
+          placeholder="Create a secure password"
           error={errors.password?.message}
           {...register('password')}
         />
@@ -64,27 +65,18 @@ export function RegisterPage() {
           label="Phone (optional)"
           type="tel"
           autoComplete="tel"
+          placeholder="+92 300 0000000"
           error={errors.phone?.message}
           {...register('phone')}
         />
 
         {errors.root && <p className="text-sm text-red-600">{errors.root.message}</p>}
 
-        <Button type="submit" loading={isSubmitting} className="w-full">
-          Sign up
+        <Button type="submit" loading={isSubmitting} className="h-12 w-full text-sm font-bold">
+          Create Account
         </Button>
       </form>
-
-      <p className="mt-6 text-sm text-slate-600 text-center">
-        Already have an account?{' '}
-        <Link
-          to={`/login${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="text-primary hover:text-primary-dark font-medium"
-        >
-          Log in
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }
 

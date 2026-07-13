@@ -11,6 +11,7 @@ coverage/
 # logs
 *.log
 npm-debug.log*
+.npm-cache/
 
 # OS / editor
 .DS_Store
