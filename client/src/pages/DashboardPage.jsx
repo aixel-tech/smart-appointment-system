@@ -1,10 +1,14 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '../components/Button.jsx';
 import { DataState } from '../components/DataState.jsx';
 import { listMyAppointments } from '../api/booking.js';
 import { useAuth } from '../features/auth/AuthContext.jsx';
+import { formatPrice } from '../lib/format.js';
 import { formatInBusinessTz } from '../lib/time.js';
+
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function MetricCard({ label, value, helper, icon, dark = false }) {
   return (
@@ -48,6 +52,154 @@ function AppointmentPreview({ appointment }) {
   );
 }
 
+function buildMonthlySeries(appointments) {
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    return {
+      key: `${d.getFullYear()}-${d.getMonth()}`,
+      label: MONTH_LABELS[d.getMonth()],
+      count: 0,
+      value: 0,
+    };
+  });
+  const byKey = new Map(months.map((month) => [month.key, month]));
+
+  appointments.forEach((appointment) => {
+    const d = new Date(appointment.start);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const month = byKey.get(key);
+    if (!month) return;
+    month.count += 1;
+    month.value += appointment.service?.price ?? 0;
+  });
+
+  return months;
+}
+
+function ActivityChart({ data }) {
+  const max = Math.max(1, ...data.map((item) => item.count));
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-950">Booking activity</h2>
+          <p className="mt-1 text-sm text-slate-500">Appointments across the last six months.</p>
+        </div>
+        <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-primary">Live data</span>
+      </div>
+
+      <div className="mt-7 flex h-52 items-end gap-3 rounded-lg bg-slate-50 px-4 pb-4 pt-5">
+        {data.map((item) => {
+          const height = Math.max(14, Math.round((item.count / max) * 100));
+          return (
+            <div key={item.key} className="flex min-w-0 flex-1 flex-col items-center gap-3">
+              <div className="flex h-36 w-full items-end">
+                <div
+                  className="group relative w-full rounded-t-lg bg-primary/85 transition duration-200 hover:bg-primary"
+                  style={{ height: `${height}%` }}
+                >
+                  <div className="absolute -top-9 left-1/2 hidden -translate-x-1/2 rounded-md bg-slate-950 px-2 py-1 text-xs font-medium text-white shadow group-hover:block">
+                    {item.count} visits
+                  </div>
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-xs font-semibold text-slate-700">{item.label}</p>
+                <p className="mt-0.5 text-[11px] text-slate-400">{formatPrice(item.value)}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StatusDonut({ upcomingCount, pastCount }) {
+  const total = upcomingCount + pastCount;
+  const upcomingPercent = total ? Math.round((upcomingCount / total) * 100) : 0;
+  const pastPercent = total ? 100 - upcomingPercent : 0;
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-950">Appointment mix</h2>
+      <p className="mt-1 text-sm text-slate-500">Upcoming vs completed visits.</p>
+
+      <div className="mt-6 flex items-center gap-6">
+        <div
+          className="grid h-32 w-32 shrink-0 place-items-center rounded-full"
+          style={{
+            background: total
+              ? `conic-gradient(#0f766e 0 ${upcomingPercent}%, #c7d2fe ${upcomingPercent}% 100%)`
+              : 'conic-gradient(#e2e8f0 0 100%)',
+          }}
+        >
+          <div className="grid h-20 w-20 place-items-center rounded-full bg-white text-center shadow-inner">
+            <span className="text-2xl font-semibold text-slate-950">{total}</span>
+            <span className="-mt-2 text-[11px] font-medium text-slate-500">total</span>
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-4">
+          <div>
+            <div className="flex justify-between text-sm">
+              <span className="font-medium text-slate-700">Upcoming</span>
+              <span className="font-semibold text-primary">{upcomingCount}</span>
+            </div>
+            <div className="mt-2 h-2 rounded-full bg-slate-100">
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${upcomingPercent}%` }} />
+            </div>
+          </div>
+          <div>
+            <div className="flex justify-between text-sm">
+              <span className="font-medium text-slate-700">Past</span>
+              <span className="font-semibold text-indigo-500">{pastCount}</span>
+            </div>
+            <div className="mt-2 h-2 rounded-full bg-slate-100">
+              <div className="h-2 rounded-full bg-indigo-200" style={{ width: `${pastPercent}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ServiceBreakdown({ appointments }) {
+  const breakdown = Object.values(
+    appointments.reduce((acc, appointment) => {
+      const name = appointment.service?.name || 'General service';
+      acc[name] = acc[name] || { name, count: 0 };
+      acc[name].count += 1;
+      return acc;
+    }, {})
+  )
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+  const max = Math.max(1, ...breakdown.map((item) => item.count));
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-semibold text-slate-950">Top services</h2>
+      <div className="mt-5 space-y-4">
+        {(breakdown.length ? breakdown : [{ name: 'No services booked yet', count: 0 }]).map((item) => (
+          <div key={item.name}>
+            <div className="flex justify-between gap-4 text-sm">
+              <span className="truncate font-medium text-slate-700">{item.name}</span>
+              <span className="font-semibold text-slate-950">{item.count}</span>
+            </div>
+            <div className="mt-2 h-2 rounded-full bg-slate-100">
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(8, (item.count / max) * 100)}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
   const upcomingQuery = useQuery({
@@ -61,8 +213,11 @@ export function DashboardPage() {
 
   const upcoming = upcomingQuery.data ?? [];
   const past = pastQuery.data ?? [];
+  const allAppointments = useMemo(() => [...upcoming, ...past], [past, upcoming]);
   const nextAppointment = upcoming[0];
   const firstName = user?.name?.split(' ')[0] || 'there';
+  const monthlySeries = useMemo(() => buildMonthlySeries(allAppointments), [allAppointments]);
+  const totalSpend = allAppointments.reduce((sum, appointment) => sum + (appointment.service?.price ?? 0), 0);
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -103,7 +258,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-5 md:grid-cols-3">
+      <section className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Upcoming"
           value={upcoming.length}
@@ -117,12 +272,23 @@ export function DashboardPage() {
           icon="M3 3h18v18H3V3Zm4 14h2V9H7v8Zm4 0h2V6h-2v11Zm4 0h2v-5h-2v5Z"
         />
         <MetricCard
+          label="Booked value"
+          value={formatPrice(totalSpend)}
+          helper="Value of visible appointments"
+          icon="M4 6h16v12H4V6Zm2 2v8h12V8H6Zm6 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"
+        />
+        <MetricCard
           label="Profile"
           value={user?.phone ? 'Complete' : 'Needs phone'}
           helper="Keep contact details current"
           dark
           icon="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-9 9a9 9 0 0 1 18 0H3Z"
         />
+      </section>
+
+      <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(340px,0.8fr)]">
+        <ActivityChart data={monthlySeries} />
+        <StatusDonut upcomingCount={upcoming.length} pastCount={past.length} />
       </section>
 
       <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -155,6 +321,7 @@ export function DashboardPage() {
         </div>
 
         <aside className="space-y-5">
+          <ServiceBreakdown appointments={allAppointments} />
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-950">Quick actions</h2>
             <div className="mt-4 grid gap-3">
