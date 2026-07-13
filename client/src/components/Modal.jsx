@@ -2,7 +2,13 @@ import { useEffect } from 'react';
 
 // Accessible-enough modal: backdrop click and Esc close it (FE §4). Body scroll
 // is locked while open. Keep content small — forms and confirmations.
-export function Modal({ open, onClose, title, children, footer }) {
+const SIZES = {
+  md: 'max-w-lg',
+  lg: 'max-w-3xl',
+  xl: 'max-w-5xl',
+};
+
+export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -22,7 +28,7 @@ export function Modal({ open, onClose, title, children, footer }) {
       onMouseDown={onClose}
     >
       <div
-        className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className={`bg-white rounded-xl shadow-lg w-full ${SIZES[size] ?? SIZES.md} max-h-[90vh] overflow-y-auto`}
         role="dialog"
         aria-modal="true"
         onMouseDown={(e) => e.stopPropagation()}
