@@ -22,33 +22,41 @@ export function MainLayout() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {useSidebar ? (
-        <div className="flex min-h-screen bg-slate-50">
-          <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-white px-5 py-6 lg:flex lg:flex-col">
-            <Link to="/dashboard" className="text-xl font-semibold tracking-normal text-primary">
-              Smart Appointments
-            </Link>
+        <div className="min-h-screen bg-slate-50 lg:pl-72">
+          <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-slate-200 bg-white px-5 py-6 lg:flex lg:flex-col">
+            <div>
+              <Link to="/dashboard" className="text-xl font-semibold tracking-normal text-primary">
+                Smart Appointments
+              </Link>
 
-            <nav className="mt-10 space-y-2">
-              <SidebarLink to="/dashboard" label="Dashboard" icon="dashboard" />
-              <SidebarLink to="/appointments" label="My Appointments" icon="calendar" />
-              <SidebarLink to="/book" label="Book Services" icon="plus" />
-              <SidebarLink to="/profile" label="Settings" icon="settings" />
-              {user.role === 'admin' && <SidebarLink to="/admin" label="Admin" icon="admin" />}
-            </nav>
+              <nav className="mt-10 space-y-2" aria-label="Primary navigation">
+                <SidebarLink to="/dashboard" label="Dashboard" icon="dashboard" />
+                <SidebarLink to="/book" label="Book Services" icon="plus" />
+                <SidebarLink to="/appointments" label="My Appointments" icon="calendar" />
+                {user.role === 'admin' && <SidebarLink to="/admin" label="Admin Console" icon="admin" />}
+              </nav>
+            </div>
 
-            <div className="mt-auto rounded-xl bg-teal-50 p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                  {(user.name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+            <div className="mt-auto space-y-3">
+              <nav className="space-y-2 border-t border-slate-200 pt-4" aria-label="Account navigation">
+                <SidebarLink to="/profile" label="Settings" icon="settings" />
+                <SidebarAction label="Help & Support" icon="support" onClick={() => toast('Support center coming soon.')} />
+              </nav>
+
+              <div className="rounded-xl bg-teal-50 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+                    {(user.name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-950">{user.name || 'Customer'}</p>
+                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-950">{user.name || 'Customer'}</p>
-                  <p className="truncate text-xs text-slate-500">{user.email}</p>
-                </div>
+                <Button variant="ghost" className="mt-4 w-full justify-start" onClick={handleLogout}>
+                  Log out
+                </Button>
               </div>
-              <Button variant="ghost" className="mt-4 w-full justify-start" onClick={handleLogout}>
-                Log out
-              </Button>
             </div>
           </aside>
 
@@ -64,12 +72,12 @@ export function MainLayout() {
               </div>
               <nav className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 <MobileLink to="/dashboard" label="Dashboard" />
-                <MobileLink to="/appointments" label="Appointments" />
                 <MobileLink to="/book" label="Book" />
+                <MobileLink to="/appointments" label="Appointments" />
                 <MobileLink to="/profile" label="Settings" />
               </nav>
             </header>
-            <main className="flex-1 px-4 py-8 lg:px-8">
+            <main className="flex-1 px-4 py-8 lg:px-8 lg:py-10">
               <Outlet />
             </main>
           </div>
@@ -178,6 +186,19 @@ function SidebarLink({ to, label, icon }) {
   );
 }
 
+function SidebarAction({ label, icon, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-primary"
+    >
+      <NavIcon name={icon} />
+      {label}
+    </button>
+  );
+}
+
 function MobileLink({ to, label }) {
   return (
     <NavLink
@@ -202,6 +223,8 @@ function NavIcon({ name }) {
     plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z',
     settings:
       'M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.5-2-3.5-2.4 1a7.8 7.8 0 0 0-2.6-1.5L14 2h-4l-.4 2.5A7.8 7.8 0 0 0 7 6L4.6 5l-2 3.5 2 1.5c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-2 1.5 2 3.5 2.4-1a7.8 7.8 0 0 0 2.6 1.5L10 22h4l.4-2.5A7.8 7.8 0 0 0 17 18l2.4 1 2-3.5-2-1.5ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z',
+    support:
+      'M12 2a8 8 0 0 0-8 8v4a3 3 0 0 0 3 3h1v-7H6a6 6 0 1 1 12 0h-2v7h1a3 3 0 0 0 3-3v-4a8 8 0 0 0-8-8Zm-2 14h4v2h-4v-2Z',
     admin: 'M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Z',
   };
 
