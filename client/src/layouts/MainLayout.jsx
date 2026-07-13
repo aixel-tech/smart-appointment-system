@@ -11,6 +11,7 @@ export function MainLayout() {
   const location = useLocation();
   const isAuthRoute = ['/login', '/register'].includes(location.pathname);
   const isLoggedOutHome = !user && location.pathname === '/';
+  const useSidebar = Boolean(user) && !isAuthRoute;
 
   const handleLogout = async () => {
     await logout();
@@ -20,6 +21,59 @@ export function MainLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
+      {useSidebar ? (
+        <div className="flex min-h-screen bg-slate-50">
+          <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-white px-5 py-6 lg:flex lg:flex-col">
+            <Link to="/" className="text-2xl font-bold tracking-normal text-primary">
+              Smart Appointments
+            </Link>
+
+            <nav className="mt-10 space-y-2">
+              <SidebarLink to="/appointments" label="My Appointments" icon="calendar" />
+              <SidebarLink to="/book" label="Book Services" icon="plus" />
+              <SidebarLink to="/profile" label="Settings" icon="settings" />
+              {user.role === 'admin' && <SidebarLink to="/admin" label="Admin" icon="admin" />}
+            </nav>
+
+            <div className="mt-auto rounded-xl bg-teal-50 p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                  {(user.name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-950">{user.name || 'Customer'}</p>
+                  <p className="truncate text-xs text-slate-500">{user.email}</p>
+                </div>
+              </div>
+              <Button variant="ghost" className="mt-4 w-full justify-start" onClick={handleLogout}>
+                Log out
+              </Button>
+            </div>
+          </aside>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <header className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <Link to="/" className="text-lg font-bold text-primary">
+                  Smart Appointments
+                </Link>
+                <Button variant="ghost" onClick={handleLogout}>
+                  Log out
+                </Button>
+              </div>
+              <nav className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                <MobileLink to="/appointments" label="Appointments" />
+                <MobileLink to="/book" label="Book" />
+                <MobileLink to="/profile" label="Settings" />
+              </nav>
+            </header>
+            <main className="flex-1 px-4 py-8 lg:px-8">
+              <Outlet />
+            </main>
+          </div>
+        </div>
+      ) : (
+        <>
       {!isAuthRoute && (
         <header className="bg-white border-b border-slate-200">
           <nav className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -100,7 +154,57 @@ export function MainLayout() {
       >
         <Outlet />
       </main>
+        </>
+      )}
     </div>
+  );
+}
+
+function SidebarLink({ to, label, icon }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition ${
+          isActive ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-primary'
+        }`
+      }
+    >
+      <NavIcon name={icon} />
+      {label}
+    </NavLink>
+  );
+}
+
+function MobileLink({ to, label }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
+          isActive ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600'
+        }`
+      }
+    >
+      {label}
+    </NavLink>
+  );
+}
+
+function NavIcon({ name }) {
+  const paths = {
+    calendar:
+      'M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-12A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm13 8H4v8.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V10Z',
+    plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z',
+    settings:
+      'M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.5-2-3.5-2.4 1a7.8 7.8 0 0 0-2.6-1.5L14 2h-4l-.4 2.5A7.8 7.8 0 0 0 7 6L4.6 5l-2 3.5 2 1.5c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-2 1.5 2 3.5 2.4-1a7.8 7.8 0 0 0 2.6 1.5L10 22h4l.4-2.5A7.8 7.8 0 0 0 17 18l2.4 1 2-3.5-2-1.5ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z',
+    admin: 'M12 2 3 6v6c0 5 3.8 9.7 9 10 5.2-.3 9-5 9-10V6l-9-4Z',
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0">
+      <path fill="currentColor" d={paths[name]} />
+    </svg>
   );
 }
 
