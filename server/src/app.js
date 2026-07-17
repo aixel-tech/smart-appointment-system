@@ -18,6 +18,8 @@ import appointmentsRoutes from './routes/appointments.routes.js';
 import webhookRoutes from './routes/webhook.routes.js';
 import adminRoutes from './routes/admin/index.js';
 
+const allowedOrigins = new Set([env.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173']);
+
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
 // later tickets between the baseline middleware and the 404/error handlers.
 export function createApp() {
@@ -37,7 +39,15 @@ export function createApp() {
   app.use(helmet());
 
   // Exact-origin CORS with credentials for the refresh cookie (SEC §7).
-  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+        return callback(null, false);
+      },
+      credentials: true,
+    })
+  );
 
   // Request logging. Skip in tests to keep output clean.
   if (env.NODE_ENV !== 'test') {

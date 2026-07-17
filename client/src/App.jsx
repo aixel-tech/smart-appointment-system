@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage.jsx';
 import { BookingPage } from './pages/BookingPage.jsx';
 import { BookingSuccessPage } from './pages/BookingSuccessPage.jsx';
 import { BookingCancelledPage } from './pages/BookingCancelledPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
 import { AppointmentsPage } from './pages/AppointmentsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
@@ -28,6 +29,14 @@ export default function App() {
         <Route path="/book" element={<BookingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireAuth>
+              <DashboardPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/booking/success"
           element={

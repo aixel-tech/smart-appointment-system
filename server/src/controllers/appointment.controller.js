@@ -1,5 +1,6 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
+import { env } from '../config/env.js';
 import { STATUS } from '../models/Appointment.js';
 import { createBooking } from '../services/booking.service.js';
 import { createCheckoutSession } from '../services/payment.service.js';
@@ -16,6 +17,19 @@ export const createBookingCtrl = asyncHandler(async (req, res) => {
     serviceId,
     start,
   });
+
+  if (env.NODE_ENV !== 'test' && env.STRIPE_SECRET_KEY === 'sk_test_placeholder') {
+    appointment.status = STATUS.CONFIRMED;
+    appointment.expiresAt = null;
+    appointment.paidAt = new Date();
+    appointment.stripeSessionId = 'payment-placeholder';
+    await appointment.save();
+    return res.status(201).json({
+      appointment,
+      checkoutUrl: `${env.CLIENT_URL}/booking/success?appointmentId=${appointment._id}&payment=placeholder`,
+      paymentMode: 'placeholder',
+    });
+  }
 
   let session;
   try {

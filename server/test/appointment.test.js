@@ -7,7 +7,7 @@ import { Provider } from '../src/models/Provider.js';
 import { Appointment, STATUS } from '../src/models/Appointment.js';
 import { cancelOwn, rescheduleOwn, listMine } from '../src/services/appointment.service.js';
 import { getAvailability } from '../src/services/availability.service.js';
-import { businessTimeToUtc, weekdayOf, addMins } from '../src/utils/time.js';
+import { businessTimeToUtc, weekdayOf, addMins, addDaysStr } from '../src/utils/time.js';
 import { startTestDb, stopTestDb, clearDb } from './helpers/db.js';
 import { makeCustomer, auth } from './helpers/auth.js';
 
@@ -17,8 +17,8 @@ beforeAll(startTestDb);
 afterAll(stopTestDb);
 afterEach(clearDb);
 
-const DATE = '2026-07-13';
-const NOW = new Date('2026-07-12T00:00:00Z'); // ~33h before DATE 09:00
+const DATE = addDaysStr(new Date().toISOString().slice(0, 10), 7);
+const NOW = new Date(businessTimeToUtc(DATE, '09:00').getTime() - 33 * 60 * 60 * 1000);
 const WD = weekdayOf(DATE);
 
 async function seedProvider() {

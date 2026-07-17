@@ -6,6 +6,7 @@ import { loginSchema } from '../features/auth/schemas.js';
 import { applyServerErrors } from '../features/auth/applyServerErrors.js';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { AuthShell } from '../features/auth/AuthShell.jsx';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -33,15 +34,13 @@ export function LoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-8 bg-white rounded-xl shadow-sm p-8">
-      <h1 className="text-2xl font-semibold text-slate-900">Log in</h1>
-      <p className="mt-1 text-sm text-slate-600">Welcome back.</p>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+    <AuthShell mode="login" next={next}>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
         <FormField
-          label="Email"
+          label="Email Address"
           type="email"
           autoComplete="email"
+          placeholder="name@company.com"
           error={errors.email?.message}
           {...register('email')}
         />
@@ -49,27 +48,24 @@ export function LoginPage() {
           label="Password"
           type="password"
           autoComplete="current-password"
+          placeholder="Enter your password"
           error={errors.password?.message}
           {...register('password')}
         />
 
         {errors.root && <p className="text-sm text-red-600">{errors.root.message}</p>}
 
-        <Button type="submit" loading={isSubmitting} className="w-full">
-          Log in
+        <div className="flex justify-end">
+          <Link to="/login" className="text-xs font-bold text-primary hover:text-primary-dark">
+            Forgot password?
+          </Link>
+        </div>
+
+        <Button type="submit" loading={isSubmitting} className="h-12 w-full text-sm font-bold">
+          Sign In
         </Button>
       </form>
-
-      <p className="mt-6 text-sm text-slate-600 text-center">
-        No account?{' '}
-        <Link
-          to={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="text-primary hover:text-primary-dark font-medium"
-        >
-          Sign up
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }
 

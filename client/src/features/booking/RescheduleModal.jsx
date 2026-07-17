@@ -24,7 +24,7 @@ export function RescheduleModal({ appointment, open, onClose }) {
   if (!appointment) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title={`Reschedule — ${appointment.service?.name}`}>
+    <Modal open={open} onClose={onClose} title={`Reschedule — ${appointment.service?.name}`} size="xl">
       <SlotPicker
         serviceId={appointment.service?._id}
         providerId={appointment.provider?._id}
