@@ -18,7 +18,15 @@ import appointmentsRoutes from './routes/appointments.routes.js';
 import webhookRoutes from './routes/webhook.routes.js';
 import adminRoutes from './routes/admin/index.js';
 
-const allowedOrigins = new Set([env.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173']);
+// Browser Origin values never include a trailing slash. Normalize the configured
+// client URL so a common `.env` value such as `http://localhost:5174/` still
+// matches the browser's `http://localhost:5174` Origin header.
+const configuredClientOrigin = new URL(env.CLIENT_URL).origin;
+const allowedOrigins = new Set([
+  configuredClientOrigin,
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
 
 // Application factory. Feature routers (auth, catalog, booking, admin) mount in
 // later tickets between the baseline middleware and the 404/error handlers.
